@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APT</title>
+<style>
+
+:root { --main:#2e7d32; --main-light:#e8f5e9; --retail:#0288d1; --ref:#ef6c00; --border:#e1e8ed; --warn:#e65100; --bg:#f7faf7; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Noto Sans Thai", "Sarabun", sans-serif; background:var(--bg); margin:0; color:#333; line-height:1.5; }
+header { background:var(--main); color:#fff; padding:.8rem 1rem; box-shadow:0 2px 4px rgba(0,0,0,.1); display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; }
+header .ttl { display:flex; flex-direction:column; }
+header h1 { margin:0; font-size:1.25rem; }
+header small { opacity:.85; }
+.lang select { width:auto; padding:.35rem .6rem; border-radius:6px; border:none; font-weight:bold; }
+.container { max-width:1300px; margin:1.5rem auto; padding:0 1rem; display:grid; grid-template-columns:1.2fr 1fr; gap:1.5rem; align-items:start; }
+@media (max-width:900px){ .container{ grid-template-columns:1fr; } }
+.card { background:#fff; border-radius:12px; padding:1.2rem; margin-bottom:1.2rem; box-shadow:0 2px 8px rgba(0,0,0,.04); border:1px solid var(--border); }
+.card h2 { margin:0 0 .8rem; font-size:1.1rem; border-bottom:2px solid var(--main-light); padding-bottom:.4rem; color:var(--main); }
+.card h3 { font-size:.95rem; margin:1rem 0 .5rem; }
+.note { font-size:.8rem; color:#666; margin:.2rem 0 .8rem; }
+.row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:flex-end; }
+.row .fg { flex:1; min-width:110px; }
+.fg { margin-bottom:.8rem; }
+.fg label { display:block; margin-bottom:.3rem; font-weight:bold; font-size:.85rem; color:#444; }
+select, input[type=text], input[type=number], input[type=date] { width:100%; padding:.55rem; border:1px solid #ccc; border-radius:6px; font-size:.95rem; font-family:inherit; }
+select:focus, input:focus { outline:2px solid #bbb; border-color:var(--main); }
+button { cursor:pointer; font-family:inherit; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.btn { padding:.6rem 1rem; background:var(--main); color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:.95rem; }
+.btn:hover:not(:disabled) { filter:brightness(.88); }
+.btn-block { width:100%; padding:.8rem; }
+.btn-sm { padding:.2rem .5rem; font-size:.75rem; background:#fff; color:#c62828; border:1px solid #e0b4b4; border-radius:4px; }
+.range-info { display:flex; flex-wrap:wrap; gap:.4rem 1rem; font-size:.85rem; margin-bottom:.6rem; }
+.range-info b { color:var(--main); }
+.legend { display:flex; gap:.4rem 1rem; font-size:.78rem; color:#555; margin:.3rem 0 .6rem; flex-wrap:wrap; }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+.chart-wrap svg { width:100%; height:auto; display:block; }
+.empty { text-align:center; color:#999; padding:2rem 0; font-size:.9rem; }
+table { width:100%; border-collapse:collapse; font-size:.85rem; }
+th, td { padding:.5rem; border-bottom:1px solid #eee; text-align:left; }
+th { background:var(--main-light); color:var(--main); }
+.tbl-scroll { max-height:220px; overflow-y:auto; margin-top:.6rem; }
+.hint { font-size:.8rem; margin-top:.3rem; min-height:1.2em; }
+.hint.ok { color:#2e7d32; } .hint.ng { color:var(--warn); }
+details.imp { margin:.8rem 0; border:1px dashed #ccc; border-radius:8px; padding:.5rem .8rem; }
+details.imp summary { cursor:pointer; font-weight:bold; font-size:.9rem; }
+.ref-table td, .ref-table th { text-align:right; white-space:nowrap; }
+.ref-table td:first-child, .ref-table th:first-child { text-align:left; white-space:normal; }
+.links { font-size:.8rem; margin-top:.6rem; display:flex; gap:.4rem 1rem; flex-wrap:wrap; }
+.links a { color:var(--retail); }
+.badge { font-size:.72rem; padding:.15rem .45rem; border-radius:4px; font-weight:bold; white-space:nowrap; }
+.b-ok { background:#e8f5e9; color:#2e7d32; } .b-high { background:#ffe0b2; color:var(--warn); } .b-low { background:#e3f2fd; color:var(--retail); }
+.log-item { background:#f9f9f9; border-left:4px solid var(--main); padding:.6rem .9rem; margin-bottom:.5rem; border-radius:4px; display:flex; justify-content:space-between; gap:.5rem; font-size:.88rem; align-items:center; }
+.crop-item { background:#fafafa; border:1px solid #ddd; border-radius:8px; padding:.9rem 1rem; margin-bottom:.7rem; display:flex; justify-content:space-between; align-items:center; gap:.8rem; }
+.crop-item.active { border-color:var(--main); background:#f3f9fe; }
+.crop-info h3 { margin:0 0 .25rem; font-size:1rem; }
+.crop-info p { margin:0; font-size:.83rem; color:#666; }
+.chat-container { border:1px solid #ddd; border-radius:8px; overflow:hidden; }
+.chat-header { background:#f8f9fa; padding:.8rem; font-weight:bold; border-bottom:1px solid #ddd; font-size:.92rem; }
+.chat-box { height:320px; overflow-y:auto; padding:.8rem; background:#fafafa; display:flex; flex-direction:column; gap:.5rem; }
+.msg { display:flex; flex-direction:column; max-width:78%; }
+.msg-left { align-self:flex-start; } .msg-right { align-self:flex-end; align-items:flex-end; }
+.bubble { padding:.55rem .8rem; border-radius:16px; font-size:.9rem; word-break:break-word; white-space:pre-wrap; }
+.msg-left .bubble { background:#e2e2e2; border-top-left-radius:4px; }
+.msg-right .bubble { background:var(--main); color:#fff; border-top-right-radius:4px; }
+.sender-name { font-size:.7rem; color:#777; margin-bottom:.1rem; padding:0 .3rem; }
+.chat-footer { padding:.6rem; border-top:1px solid #ddd; display:flex; gap:.5rem; }
+.chat-footer input { flex:1; border-radius:20px; padding:.5rem .9rem; }
+.btn-send { background:var(--main); color:#fff; border:none; padding:.5rem 1rem; border-radius:20px; font-weight:bold; }
+.btn-agree { width:100%; padding:.8rem; background:var(--warn); color:#fff; border:none; border-radius:6px; font-size:1rem; font-weight:bold; margin-top:.7rem; }
+
+
+</style>
+<style>
+
+  body.role-market { --main:#0288d1; --main-light:#e3f2fd; --bg:#f4f6f8; }
+  .card h2 { border-bottom-color:var(--main-light); }
+  .range-info b { color:var(--main); }
+  .btn-send, .msg-right .bubble { background:var(--main); }
+  .crop-item.active { border-color:var(--main); }
+  .rec { display:grid; grid-template-columns:auto 1fr auto; gap:.8rem; align-items:center; border:1px solid #ddd; border-radius:10px; padding:.8rem 1rem; margin-bottom:.7rem; background:#fff; }
+  .rec.best { border-color:var(--main); background:#f3f9fe; box-shadow:0 0 0 2px var(--main-light); }
+  .rec.active { outline:2px solid var(--main); outline-offset:2px; }
+  .rank { width:2rem; height:2rem; border-radius:50%; background:#eceff1; display:flex; align-items:center; justify-content:center; font-weight:bold; color:#555; }
+  .rec.best .rank { background:var(--main); color:#fff; }
+  .rec h3 { margin:0 0 .25rem; font-size:1rem; }
+  .rec p { margin:0; font-size:.83rem; color:#666; }
+  .rec-price { font-size:1.15rem; font-weight:bold; color:var(--main); white-space:nowrap; }
+  .rec-side { display:flex; flex-direction:column; gap:.4rem; align-items:flex-end; }
+  .b-best { background:var(--main); color:#fff; }
+  .btn-ghost { background:#fff; color:var(--main); border:1px solid var(--main); }
+  .btn-xs { padding:.3rem .6rem; font-size:.8rem; white-space:nowrap; }
+  .row-active { background:#f3f9fe; }
+  @media (max-width:520px) { .rec { grid-template-columns:auto 1fr; } .rec-side { grid-column:1 / -1; flex-direction:row; justify-content:space-between; align-items:center; } }
+
+
+  body.role-none { --main:#37474f; --main-light:#eceff1; --bg:#f5f6f7; }
+  header .hdr-right { display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
+  .btn-switch { background:transparent; border:1px solid rgba(255,255,255,.85); color:#fff; border-radius:6px; padding:.35rem .7rem; font-weight:bold; font-size:.85rem; }
+  .btn-switch:hover { background:rgba(255,255,255,.15); }
+  .chooser { max-width:760px; margin:2.5rem auto; padding:0 1rem; text-align:center; }
+  .chooser h2 { font-size:1.4rem; margin:0 0 .4rem; color:#333; }
+  .role-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1.2rem; }
+  @media (max-width:600px) { .role-grid { grid-template-columns:1fr; } }
+  .role-card { border:2px solid; border-radius:14px; padding:1.8rem 1rem; background:#fff; display:flex; flex-direction:column; gap:.55rem; align-items:center; font-size:1.05rem; transition:transform .1s, box-shadow .1s; }
+  .role-card:hover, .role-card:focus-visible { transform:translateY(-2px); box-shadow:0 6px 16px rgba(0,0,0,.1); outline:none; }
+  .role-card .role-ico { font-size:2.6rem; line-height:1; }
+  .role-card small { font-size:.85rem; color:#555; font-weight:normal; }
+  .role-card.farmer { border-color:#2e7d32; color:#2e7d32; } .role-card.farmer:hover { background:#e8f5e9; }
+  .role-card.market { border-color:#0288d1; color:#0288d1; } .role-card.market:hover { background:#e3f2fd; }
+
+#aptToast { position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%); background:#263238; color:#fff; padding:.7rem 1.1rem; border-radius:8px; font-size:.9rem; max-width:90vw; white-space:pre-line; z-index:1100; opacity:0; pointer-events:none; transition:opacity .2s; }
+#aptToast.show { opacity:1; }
+.apt-modal { position:fixed; inset:0; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; z-index:1000; padding:16px; }
+.apt-dlg { background:#fff; border-radius:12px; padding:1.2rem; max-width:420px; width:100%; }
+.apt-dlg p { white-space:pre-line; line-height:1.6; margin-bottom:1rem; font-size:.95rem; }
+.apt-dlg-btn { display:flex; gap:.6rem; justify-content:flex-end; }
+main, aside, .card { min-width:0; }
+.tbl-scroll { overflow-x:auto; }
+.sys-msg { align-self:center; text-align:center; font-size:.78rem; color:#555; background:#eceff1; border-radius:12px; padding:.28rem .75rem; max-width:92%; }
+.deal-card { align-self:center; width:92%; background:#fff; border:2px solid var(--main); border-radius:10px; padding:.6rem .8rem; font-size:.85rem; line-height:1.5; }
+.dc-h { font-weight:700; margin-bottom:.2rem; } .dc-by { color:#666; font-size:.76rem; margin:.2rem 0 .4rem; } .dc-f { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; }
+.pend-group { margin-bottom:1rem; } .pend-gh { font-weight:700; font-size:.88rem; margin-bottom:.4rem; color:#444; }
+.pend-item { border:1px solid #e0e0e0; border-radius:10px; padding:.7rem .9rem; margin-bottom:.6rem; background:#fff; font-size:.9rem; line-height:1.55; }
+.pend-item.wait-me { border-color:var(--main); background:var(--main-light); }
+.pend-head { display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+.pend-act { display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; margin-top:.5rem; }
+.btn-ok, .btn-ng, .btn-line { border-radius:6px; padding:.4rem .8rem; cursor:pointer; font-weight:600; font-size:.82rem; font-family:inherit; }
+.btn-ok { background:#2e7d32; color:#fff; border:1px solid #2e7d32; }
+.btn-ng { background:#fff; color:#c62828; border:1px solid #c62828; }
+.btn-line { background:#fff; color:var(--main); border:1px solid var(--main); }
+.edit-box { display:flex; gap:.5rem; flex-wrap:wrap; align-items:flex-end; margin-top:.6rem; }
+.edit-box .fg { margin:0; } .edit-box input { width:120px; }
+.st-pending { background:#fff3e0; color:#e65100; } .st-agreed { background:#e8f5e9; color:#2e7d32; }
+.st-declined { background:#ffebee; color:#c62828; } .st-withdrawn { background:#eceff1; color:#546e7a; }
+.hist-sum { margin:.6rem 0; font-weight:700; font-size:.92rem; }
+.offer-box { border-top:1px dashed #ccc; margin-top:.8rem; padding-top:.7rem; }
+.offer-h { font-size:.95rem; margin-bottom:.4rem; }
+.btn-agree:disabled { opacity:.5; cursor:not-allowed; }
+.log-wrap { margin-bottom:.5rem; } .log-wrap .log-item { margin-bottom:.2rem; }
+.log-act { display:flex; gap:.4rem; flex-wrap:wrap; padding:.2rem 0 .3rem .9rem; }
+.li-sub { color:#666; font-size:.8rem; }
+/* 公開ページ（トップ・ログイン） */
+body.role-none { --main:#2e7d32; --main-light:#e8f5e9; }
+.clickable { cursor:pointer; }
+.nav-btn { display:inline-block; font:inherit; font-size:.85rem; font-weight:600; padding:.4rem .85rem; border-radius:6px; border:1px solid rgba(255,255,255,.7); background:transparent; color:#fff; cursor:pointer; text-decoration:none; white-space:nowrap; }
+.nav-btn.primary { background:#fff; color:var(--main); }
+.nav-btn[hidden] { display:none; }
+.page { max-width:960px; margin:0 auto; padding:1.2rem 16px 3rem; }
+.page[hidden] { display:none; }
+.hero { background:linear-gradient(135deg,#e8f5e9,#f1f8e9); border-radius:14px; padding:2rem 1.4rem; margin-bottom:1.5rem; }
+.hero h2 { font-size:1.7rem; line-height:1.35; margin-bottom:.7rem; color:#1b5e20; }
+.hero p { line-height:1.75; }
+.hero-cta { display:flex; gap:.6rem; flex-wrap:wrap; margin:1.1rem 0; }
+.hero-cta .btn { text-decoration:none; display:inline-block; }
+.trial { font-size:.85rem; background:#fff8e1; border:1px solid #ffe082; border-radius:8px; padding:.6rem .8rem; }
+.sec { margin:1.6rem 0 .7rem; font-size:1.1rem; color:#1b5e20; }
+.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:.8rem; } .grid2 { display:grid; grid-template-columns:repeat(2,1fr); gap:.8rem; margin-top:1.2rem; }
+.tile { background:#fff; border:1px solid var(--border); border-radius:10px; padding:.9rem 1rem; } .tile p, .tile ul { margin-top:.4rem; font-size:.9rem; line-height:1.6; color:#444; } .tile ul { padding-left:1.1rem; }
+.tile.farmer-t { border-top:4px solid #2e7d32; } .tile.market-t { border-top:4px solid #0288d1; }
+.steps { list-style:none; padding:0; display:grid; gap:.6rem; } .steps li { display:flex; gap:.8rem; background:#fff; border:1px solid var(--border); border-radius:10px; padding:.8rem 1rem; align-items:flex-start; }
+.steps p { font-size:.9rem; color:#444; margin-top:.2rem; line-height:1.6; } .sn { flex:none; width:2rem; height:2rem; border-radius:50%; background:var(--main); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.data-p { line-height:1.75; font-size:.92rem; color:#444; }
+.auth-card { max-width:460px; margin:1.5rem auto; background:#fff; border:1px solid var(--border); border-radius:12px; padding:1.5rem; }
+.auth-card h2 { margin-bottom:.6rem; } .auth-card form { margin-top:.8rem; }
+.test-acc { margin-top:1.2rem; font-size:.88rem; } .test-acc summary { cursor:pointer; font-weight:600; margin-bottom:.5rem; }
+.test-acc table { width:100%; border-collapse:collapse; } .test-acc th, .test-acc td { text-align:left; padding:.3rem .4rem; border-bottom:1px solid #eee; }
+.test-acc tbody tr { cursor:pointer; } .test-acc tbody tr:hover { background:var(--main-light); }
+@media (max-width:700px) { .grid3, .grid2 { grid-template-columns:1fr; } .hero h2 { font-size:1.4rem; } }
+/* 統計・配送ルート */
+.stats-controls { display:flex; gap:.6rem; flex-wrap:wrap; margin:.5rem 0; }
+.stats-controls .fg { flex:1; min-width:160px; }
+.src-note { font-size:.78rem; color:#777; margin-top:.4rem; }
+.route-item { display:grid; grid-template-columns:180px 1fr; gap:.8rem; border:1px solid var(--border); border-radius:10px; padding:.8rem; margin-bottom:.8rem; align-items:center; }
+.route-map { width:100%; height:230px; border-radius:8px; z-index:0; }
+.route-meta { font-size:.85rem; margin:.15rem 0; }
+.route-eta { color:#e65100; font-weight:600; }
+@media (max-width:700px) { .route-item { grid-template-columns:1fr; } .route-map { height:200px; } }
+</style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="role-none">
+<header>
+  <div class="ttl">
+    <h1 id="appTitle" class="clickable"></h1>
+    <small id="whoBox" hidden><span data-i18n="login"></span> <span id="meName"></span></small>
+  </div>
+  <div class="hdr-right">
+    <a class="nav-btn" id="navSignup" href="#signup" data-i18n="nav.signup"></a>
+    <a class="nav-btn primary" id="navLogin" href="#login" data-i18n="nav.login"></a>
+    <a class="nav-btn" id="navStats" href="#stats" data-i18n="nav.stats"></a>
+    <a class="nav-btn" id="navDash" href="#" hidden data-i18n="nav.dash"></a>
+    <button class="nav-btn" id="navLogout" type="button" hidden data-i18n="nav.logout"></button>
+    <div id="langBox"></div>
+  </div>
+</header>
+
+<section class="page" id="pgHome" hidden>
+  <div class="hero">
+    <h2 data-i18n="home.hero.title"></h2>
+    <p data-i18n="home.hero.sub"></p>
+    <div class="hero-cta"><a class="btn" href="#login" data-i18n="home.cta.login"></a> <a class="btn btn-ghost" href="#signup" data-i18n="home.cta.signup"></a></div>
+    <p class="trial" data-i18n="home.trial"></p>
+  </div>
+  <h3 class="sec" data-i18n="home.why.title"></h3>
+  <div class="grid3">
+    <div class="tile"><strong data-i18n="home.why.1.t"></strong><p data-i18n="home.why.1.d"></p></div>
+    <div class="tile"><strong data-i18n="home.why.2.t"></strong><p data-i18n="home.why.2.d"></p></div>
+    <div class="tile"><strong data-i18n="home.why.3.t"></strong><p data-i18n="home.why.3.d"></p></div>
+  </div>
+  <h3 class="sec" data-i18n="home.how.title"></h3>
+  <ol class="steps">
+    <li><span class="sn">1</span><div><strong data-i18n="home.how.1.t"></strong><p data-i18n="home.how.1.d"></p></div></li>
+    <li><span class="sn">2</span><div><strong data-i18n="home.how.2.t"></strong><p data-i18n="home.how.2.d"></p></div></li>
+    <li><span class="sn">3</span><div><strong data-i18n="home.how.3.t"></strong><p data-i18n="home.how.3.d"></p></div></li>
+    <li><span class="sn">4</span><div><strong data-i18n="home.how.4.t"></strong><p data-i18n="home.how.4.d"></p></div></li>
+  </ol>
+  <div class="grid2">
+    <div class="tile farmer-t"><strong data-i18n="home.farmer.title"></strong><ul><li data-i18n="home.farmer.1"></li><li data-i18n="home.farmer.2"></li><li data-i18n="home.farmer.3"></li></ul></div>
+    <div class="tile market-t"><strong data-i18n="home.market.title"></strong><ul><li data-i18n="home.market.1"></li><li data-i18n="home.market.2"></li><li data-i18n="home.market.3"></li></ul></div>
+  </div>
+  <h3 class="sec" data-i18n="home.data.title"></h3>
+  <p class="data-p" data-i18n="home.data.body"></p>
+</section>
+
+<section class="page" id="pgLogin" hidden>
+  <div class="auth-card">
+    <h2 data-i18n="login.title"></h2>
+    <p class="note" data-i18n="login.note"></p>
+    <form id="loginForm" novalidate>
+      <div class="fg"><label for="acctId" data-i18n="login.id"></label><input id="acctId" type="text" inputmode="numeric" autocomplete="off" maxlength="8"></div>
+      <div class="hint ng" id="loginErr" role="alert"></div>
+      <button class="btn btn-block" type="button" id="loginBtn" data-i18n="login.btn"></button>
+    </form>
+    <details class="test-acc" open>
+      <summary data-i18n="login.list"></summary>
+      <table><thead><tr><th data-i18n="login.th.id"></th><th data-i18n="login.th.type"></th><th data-i18n="login.th.name"></th></tr></thead><tbody id="accBody"></tbody></table>
+    </details>
+  </div>
+</section>
+
+<section class="page" id="pgSignup" hidden>
+  <div class="auth-card">
+    <h2 data-i18n="signup.title"></h2>
+    <p data-i18n="signup.body"></p>
+    <a class="btn btn-block" href="#login" data-i18n="signup.btn"></a>
+  </div>
+</section>
+
+<section class="page" id="pgStats" hidden>
+  <div class="card" id="statsCard" style="max-width:860px;margin:0 auto"></div>
+  <div class="card" id="statsRouteCard" style="max-width:860px;margin:1rem auto"></div>
+</section>
+
+<div id="viewFarmer" hidden>
+<div class="container">
+  <main>
+    <div class="card" id="pendCard"></div>
+    <div class="card" id="chartCard"></div>
+    <div class="card" id="refCard"></div>
+
+    <div class="card">
+      <h2 data-i18n="list.title"></h2>
+      <div class="row">
+        <div class="fg"><label for="lCrop" data-i18n="list.crop"></label><select id="lCrop"></select></div>
+        <div class="fg"><label for="lPrice" data-i18n="list.price"></label><input type="number" id="lPrice" min="1" step="50"></div>
+        <div class="fg"><label for="lVol" data-i18n="list.vol"></label><input type="number" id="lVol" min="0.1" step="0.1" value="5.0"></div>
+      </div>
+      <div class="hint" id="lHint"></div>
+      <button class="btn btn-block" id="btnList" type="button" data-i18n="list.btn"></button>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="log.title"></h2>
+      <p class="note" data-i18n="edit.note"></p>
+      <div id="listLog"></div>
+    </div>
+
+    <div class="card" id="histCard"></div>
+  </main>
+
+  <aside>
+    <div class="card" id="chatCard">
+      <h2 data-i18n="chat.title"></h2>
+      <div class="fg"><label for="thSel" data-i18n="th.pick"></label><select id="thSel"></select></div>
+      <div class="chat-container" style="margin-top:.6rem">
+        <div class="chat-header" id="chatHeader"></div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="chat-footer">
+          <input type="text" id="chatInput" data-i18n-ph="chat.ph" maxlength="500">
+          <button class="btn-send" id="btnSend" type="button" data-i18n="chat.send"></button>
+        </div>
+      </div>
+      <p class="note" style="margin-top:.6rem" data-i18n="chat.note"></p>
+    </div>
+  </aside>
+</div>
+</div>
+
+<div id="viewMarket" hidden>
+<div class="container">
+  <main>
+    <div class="card">
+      <h2 data-i18n="mkt.rec.title"></h2>
+      <p class="note" data-i18n="mkt.rec.note"></p>
+      <div class="row">
+        <div class="fg"><label for="selCrop" data-i18n="mkt.crop"></label><select id="selCrop"></select></div>
+        <div class="fg"><label for="needVol" data-i18n="mkt.need"></label><input type="number" id="needVol" min="0" step="0.5" placeholder="0"></div>
+      </div>
+      <div id="recs"></div>
+      <button class="btn btn-ghost btn-block" id="btnAll" type="button" aria-expanded="false" aria-controls="allWrap"></button>
+      <div id="allWrap" hidden>
+        <div class="fg" style="margin-top:.8rem;max-width:260px"><label for="allCrop" data-i18n="mkt.all.filter"></label><select id="allCrop"></select></div>
+        <div class="tbl-scroll" style="max-height:340px"><table>
+          <thead><tr><th data-i18n="deal.crop"></th><th data-i18n="mkt.th.farmer"></th><th data-i18n="mkt.th.price"></th><th data-i18n="mkt.th.vol"></th><th data-i18n="mkt.th.diff"></th><th></th></tr></thead>
+          <tbody id="allBody"></tbody>
+        </table></div>
+      </div>
+      <p class="note" style="margin-top:.8rem" data-i18n="mkt.sample"></p>
+    </div>
+
+    <div class="card" id="pendCard"></div>
+    <div class="card" id="histCard"></div>
+  </main>
+
+  <aside>
+    <div class="card" id="chatCard">
+      <h2 data-i18n="dm.title"></h2>
+      <div class="chat-container">
+        <div class="chat-header" id="chatHeader"></div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="chat-footer">
+          <input type="text" id="chatInput" data-i18n-ph="dm.ph" maxlength="500" disabled>
+          <button class="btn-send" id="btnSend" type="button" data-i18n="dm.send" disabled></button>
+        </div>
+      </div>
+      <div class="offer-box">
+        <h3 class="offer-h" data-i18n="offer.title"></h3>
+        <div class="row">
+          <div class="fg"><label for="offPrice" data-i18n="offer.price"></label><input type="number" id="offPrice" min="1" step="50" disabled></div>
+          <div class="fg"><label for="offVol" data-i18n="offer.vol"></label><input type="number" id="offVol" min="0.1" step="0.1" disabled></div>
+        </div>
+        <div class="hint" id="offHint"></div>
+        <button class="btn-agree" id="btnAgree" type="button" data-i18n="dm.agree" disabled></button>
+      </div>
+      <p class="note" style="margin-top:.6rem" data-i18n="dm.note"></p>
+    </div>
+  </aside>
+</div>
+</div>
+
+<script>
+
+/* APT 共通モジュール: 多言語(ja/th/en)・共有データ・グラフ・参考価格 */
+(function () {
+  const KEY = 'apt_state_v7', LKEY = 'apt_lang';
+  const LANGS = { ja: '日本語', th: 'ไทย', en: 'English' };
+
+  // OAE週報(2026年1〜7月)の最小〜最大にもとづく範囲 (THB/トン)
+  const CROPS = {
+    hommali:    { range: [15200, 16500] },
+    whitepaddy: { range: [7100, 8150] },
+    cassava:    { range: [2250, 2800] },
+    maize:      { range: [7750, 8550] }
+  };
+
+  // タイ農業経済局(OAE) 週報: 全国平均の農家販売価格
+  // 列: 週の開始, 週の終了, PDFパス, ホムマリ籾(B/t), 白米用籾15%(B/t), 生キャッサバ(B/kg→B/t), 飼料用トウモロコシ水分14.5%以下(B/kg→B/t)
+  const OAE_BASE = 'https://oae.go.th/uploads/files/';
+  const OAE = {
+    site: 'https://oae.go.th',
+    weeks: [
+      ['2026-01-05', '2026-01-11', '2026/01/15/0e1ec507148da183.pdf', 15256, 7472, 2250, 7980],
+      ['2026-01-26', '2026-02-01', '2026/02/06/ff26155ae702973a.pdf', 15734, 7337, 2320, 7880],
+      ['2026-02-09', '2026-02-15', '2026/02/19/666acbf4b43672e9.pdf', 15765, 7348, 2300, 7780],
+      ['2026-02-23', '2026-03-01', '2026/03/05/67bf15047e5b2761.pdf', 15867, 7258, 2380, 8000],
+      ['2026-03-16', '2026-03-22', '2026/03/25/fa5810f8e1b34535.pdf', 15928, 7232, 2410, 7790],
+      ['2026-04-27', '2026-05-03', '2026/05/07/759d5334bcee6eea.pdf', 15831, 7127, 2520, 8180],
+      ['2026-05-18', '2026-05-24', '2026/05/27/9c65272c2365f9b5.pdf', 16113, 7313, 2570, 8250],
+      ['2026-06-29', '2026-07-05', '2026/07/07/0dda4a4ab7c5ed80.pdf', 16405, 8141, 2760, 8510]
+    ]
+  };
+
+  // 県庁所在地と買い手拠点の座標（配送ルート計算用）
+  const GEO = {
+    chiangmai: [18.7883, 98.9853], korat: [14.9798, 102.0977], surin: [14.8829, 103.4937], ubon: [15.2481, 104.8494],
+    buriram: [14.9948, 103.1025], roiet: [16.0566, 103.6531], nakhonsawan: [15.7028, 100.1321], sakaeo: [13.8269, 102.0758],
+    phitsanulok: [16.8211, 100.2636], bkk: [13.7563, 100.5018], chaophraya: [13.7563, 100.5018], isan: [16.4419, 102.8360]
+  };
+  // 過去の生産量統計（FAOSTAT Production QCL, Thailand。Our World in Data の整形式データから取得した実績値。単位: トン）
+  const FAO_PROD = {
+    rice:    { 2014: 35942056, 2015: 29658540, 2016: 28346344, 2017: 31555194, 2018: 33142324, 2019: 31234428, 2020: 30977600, 2021: 32117024, 2022: 32882932, 2023: 33851580, 2024: 33551336 },
+    cassava: { 2014: 30022052, 2015: 32357740, 2016: 31161000, 2017: 30495190, 2018: 29368184, 2019: 31079966, 2020: 28999122, 2021: 35094484, 2022: 34068004, 2023: 30616586, 2024: 28624312 },
+    maize:   { 2014: 4804670, 2015: 4729527, 2016: 4390185, 2017: 4820962, 2018: 5069143, 2019: 4535058, 2020: 4990207, 2021: 4847845, 2022: 4700555, 2023: 4614006, 2024: 4558192 }
+  };
+
+  const T = {
+    ja: {
+      'lang': '言語', 'login': 'ログイン中:', 'err.save': 'データを保存できませんでした（ブラウザの保存設定を確認してください）。',
+      'unit.bt': 'B/トン', 'unit.t': 'トン',
+      'crop.hommali': 'ホムマリ籾 (最高級香米)', 'crop.whitepaddy': '白米用籾 (水分15%)', 'crop.cassava': '生キャッサバ根茎', 'crop.maize': '飼料用トウモロコシ (水分14.5%以下)',
+      'n.somchai': 'ソムチャイ農園', 'n.panupong': 'パヌポン農場', 'n.bkk': 'バンコク中央フーズ',
+      'n.boonmee': 'ブンミー農場', 'n.malee': 'マリー農園', 'n.prasert': 'プラサート農園', 'n.kanya': 'カンヤー農園', 'n.wichai': 'ウィチャイ農場', 'n.somsri': 'ソムシー農園', 'n.anan': 'アナン農場',
+      'p.chiangmai': 'チェンマイ県', 'p.korat': 'コラート県',
+      'p.surin': 'スリン県', 'p.ubon': 'ウボンラーチャターニー県', 'p.buriram': 'ブリーラム県', 'p.roiet': 'ロイエット県', 'p.nakhonsawan': 'ナコンサワン県', 'p.sakaeo': 'サゲーオ県', 'p.phitsanulok': 'ピッサヌローク県',
+      'src.farmer': '農家', 'src.retailer': '小売',
+      'chart.title': '📈 価格推移グラフ（データ入力）',
+      'chart.note': '確認した価格を日付ごとに入力するとグラフに反映されます。オレンジの点は農業経済局(OAE)の週報（全国平均の農家販売価格）です。表の出典リンクから原典PDFを開けます。',
+      'chart.crop': '表示する作物', 'chart.range': 'OAE実績の範囲 (1〜7月)', 'chart.latest': '直近の記録',
+      'leg.farmer': '農家の入力', 'leg.retailer': '小売業者の入力', 'leg.ref': 'OAE公開データ', 'leg.band': 'OAE実績の範囲',
+      'chart.add': '➕ グラフにデータを追加', 'f.date': '日付', 'f.price': '価格 (バーツ/トン)', 'f.add': '追加',
+      'tbl.date': '日付', 'tbl.price': '価格 (B/トン)', 'tbl.src': '入力元・出典', 'tbl.none': 'データなし', 'btn.del': '削除',
+      'chart.empty': 'この作物のデータがまだありません。', 'chart.aria': '{crop}の価格推移グラフ',
+      'err.date': '日付を入力してください。', 'err.price': '価格は1以上の数値で入力してください。',
+      'ok.added': '{date} の {price} B を追加しました。', 'dup.confirm': 'この日付のデータは既にあります。追加で記録しますか？',
+      'imp.title': '📥 CSVから一括取り込み（FPMA Toolなど）',
+      'imp.note': '日付と価格の列を含むCSVを選んでください（日付は YYYY-MM または YYYY-MM-DD）。表示中の作物に追加されます。',
+      'imp.unit': 'CSVの価格の単位', 'imp.unit.t': 'バーツ/トン', 'imp.unit.kg': 'バーツ/kg（×1000で換算）',
+      'imp.btn': 'CSVファイル', 'imp.done': '{n}件を取り込みました。', 'imp.none': '取り込める行がありませんでした。',
+      'oae.title': '🌾 データ出典：農業経済局（OAE）週報', 'oae.week': '対象週 (2026年)', 'oae.link': '原典PDF',
+      'oae.h.hommali': 'ホムマリ籾', 'oae.h.whitepaddy': '白米用籾', 'oae.h.cassava': 'キャッサバ', 'oae.h.maize': 'トウモロコシ',
+      'oae.note': 'グラフのオレンジの点は、タイ農業経済局(OAE)の週次報告にある「全国平均の農家販売価格」だけを使っています。単位はバーツ/トン（キャッサバとトウモロコシはOAEのバーツ/kgを×1000で換算）。各行のPDFリンクで原典を確認できます。',
+      'oae.disclaimer': '※ 取得できたOAE週報は2026年7月5日までの週です。それ以降の価格は含まれていません。範囲は1〜7月の最小〜最大で、取引の「適正価格」を保証するものではありません。',
+      'farmer.title': 'APT - 農家用ダッシュボード', 'farmer.h1': '👨‍🌾 APT System - 農家用ダッシュボード',
+      'list.title': '🌾 農作物の出品', 'list.crop': '作物の種類', 'list.price': '希望価格 (バーツ/トン)', 'list.vol': '出荷可能数量 (トン)', 'list.btn': '市場に掲載する',
+      'hint.low': '参考相場（{lo}〜{hi} B）より安い設定です。', 'hint.high': '参考相場（{lo}〜{hi} B）より高く、マッチしにくい可能性があります。', 'hint.ok': '参考相場の範囲内です。',
+      'list.err': '価格と数量を正しく入力してください。',
+      'log.title': '📋 あなたの掲載履歴', 'log.empty': 'まだ掲載がありません。', 'log.open': '掲載中', 'log.sold': '完売', 'log.unit': '{price} B/トン ・ {vol}トン',
+      'chat.title': '💬 小売業者とのダイレクトメッセージ', 'chat.ph': '返信を入力 (Enterで送信)', 'chat.send': '返信', 'chat.me': 'あなた (農家)', 'chat.none': 'まだメッセージはありません。',
+      'chat.note': '※ このページと小売業者ページは同じブラウザ内でデータを共有します。',
+      'greet': 'はじめまして！掲載のお米を拝見しました。仲介なしの直販で、掲載価格どおりに買い取りたいです。数量の条件は大丈夫でしょうか？',
+      'mkt.title': 'APT - 小売業者用ポータル', 'mkt.h1': '🏪 APT System - 小売業者用ポータル',
+      'mkt.list.title': '🌾 掲載中の農作物・小規模農家', 'mkt.producer': '生産者', 'mkt.negotiate': '交渉する', 'mkt.nolist': '現在掲載中の作物はありません。',
+      'mkt.rec.title': '⭐ おすすめの出品者（安い順）', 'mkt.rec.note': '作物と必要数量を選ぶと、価格の安い出品者を上位3件まで表示します。「やり取りする」を押すと、右側でメッセージと取引の申し込みができます。',
+      'mkt.crop': '作物', 'mkt.need': '必要数量 (トン・任意)', 'mkt.best': '最安', 'mkt.diff': '最安より +{d} B', 'mkt.rec.none': 'この条件に合う出品者がいません。必要数量を減らすか、作物を変えてみてください。',
+      'mkt.all.show': '全出品者を見る（{n}件）', 'mkt.all.hide': '全出品者を閉じる', 'mkt.all.filter': '作物で絞り込み', 'mkt.all.every': 'すべての作物',
+      'mkt.th.farmer': '出品者・産地', 'mkt.th.price': '価格 (B/トン)', 'mkt.th.vol': '数量 (トン)', 'mkt.th.diff': '最安との差 (B)', 'mkt.act': 'やり取りする',
+      'mkt.sample': '※ 表示中の出品者はデモ用のサンプルです。農家ページで出品すると、ここに反映されます。',
+      'app.title': 'APT - 農家と小売業者の直接取引', 'role.title': 'ご利用の立場を選んでください',
+      'role.note': 'あとから画面上部のボタンでいつでも切り替えられます。農家として出品した内容は、小売業者の画面にすぐ反映されます。',
+      'role.farmer': '農家として使う', 'role.farmer.desc': '価格データを確認して出品し、小売業者と交渉します',
+      'role.market': '小売業者として使う', 'role.market.desc': '安い出品者を探して、直接やり取りします', 'role.switch': '🔄 立場を切り替える',
+      'st.pending': '返答待ち', 'st.agreed': '成立', 'st.declined': '辞退', 'st.withdrawn': '取り下げ',
+      'pend.title': '🔔 取引の申し込み（返答待ち）', 'pend.none': '返答待ちの申し込みはありません。', 'pend.waitme': 'あなたの返答待ち', 'pend.waitother': '相手の返答待ち', 'pend.rounds': '条件変更 {n}回',
+      'by.retailer': '小売業者からの提案', 'by.farmer': '農家からの提案',
+      'act.accept': '承諾して成立', 'act.counter': '条件を変更して返す', 'act.decline': '辞退', 'act.withdraw': '取り下げ', 'act.send': '送信', 'act.cancel': 'やめる',
+      'demo.note': '※ サンプル出品者（デモ）の返答は、下の「デモ」ボタンで代わりに行えます。実際の運用では農家本人が自分の画面で返答します。', 'demo.accept': '(デモ) 農家として承諾', 'demo.decline': '(デモ) 農家として辞退',
+      'offer.title': '取引を申し込む', 'offer.price': '単価 (B/トン)', 'offer.vol': '数量 (トン)', 'offer.left': '残り {left}トン', 'offer.sent': '申し込みを送りました。農家が承諾すると成立します。',
+      'c.propose': '{name} に、{crop} {vol}トンを {price} B/トンで申し込みますか？\n相手が承諾すると成立します。', 'c.accept': '{crop} {vol}トンを {price} B/トンで成立させますか？\n成立すると出品の残量がその分減ります。',
+      'e.input': '単価と数量を正しく入力してください。', 'e.vol': '数量が出品の残り（{left}トン）を超えています。', 'e.closed': 'この出品は現在受け付けていません。', 'e.dup': 'この出品には、すでに返答待ちの申し込みがあります。', 'e.state': 'この申し込みはすでに処理されているか、操作できない状態です。',
+      'sys.proposed': '📨 取引の申し込み：{crop} {vol}トン × {price} B/トン', 'sys.accepted': '✅ 取引が成立しました：{crop} {vol}トン × {price} B/トン', 'sys.declined': '❌ 申し込みは辞退されました：{crop} {vol}トン × {price} B/トン', 'sys.route': '🚚 配送ルートを確定しました：{from} → {to} ・ 約{dist}km ・ 約{days}日',
+      'sys.withdrawn': '↩️ 申し込みが取り下げられました：{crop} {vol}トン × {price} B/トン', 'sys.countered': '🔁 条件の変更提案：{crop} {vol}トン × {price} B/トン',
+      'sys.price': '📝 掲載価格を変更しました（{crop}）：{old} → {new} B/トン', 'sys.vol': '📝 掲載数量を変更しました（{crop}）：{old} → {new} トン', 'sys.closed': '⏸ 掲載を停止しました（{crop}）', 'sys.reopen': '▶ 掲載を再開しました（{crop}）',
+      'hist.title': '📋 直接取引の合意履歴', 'hist.filter': '状況で絞り込み', 'hist.f.all': 'すべて', 'hist.f.agreed': '成立', 'hist.f.pending': '返答待ち', 'hist.f.closed': '辞退・取り下げ', 'hist.sum': '成立 {n}件 ・ 合計 {vol}トン ・ {amt} B',
+      'deal.partner': '取引先', 'deal.total': '金額 (B)', 'deal.status': '状況',
+      'log.closed': '停止中', 'log.left': '残り {vol}トン', 'log.agreed': '成約済み {vol}トン', 'log.pend': '返答待ち {n}件', 'log.edit': '✏️ 価格・数量を変更', 'log.stop': '掲載停止', 'log.reopen': '掲載再開', 'log.save': '保存', 'log.leftlabel': '残り数量 (トン)',
+      'edit.range': '参考相場（{lo}〜{hi} B）の範囲外です。この価格で変更しますか？', 'edit.note': '※ 変更はすぐ小売業者の画面とチャットに通知されます。すでに返答待ちの申し込みの条件は変わりません（条件の変更は「条件を変更して返す」で行います）。',
+      'leg.deal': '成立した取引', 'src.deal': '成立した取引',
+      'n.chaophraya': 'チャオプラヤー商事', 'n.isan': 'イサーン流通',
+      'nav.signup': '会員登録', 'nav.login': 'ログイン', 'nav.logout': 'ログアウト', 'nav.dash': 'マイページへ',
+      'home.hero.title': 'タイの小規模農家と小売業者を、直接つなぐ。',
+      'home.hero.sub': 'APTプロジェクトは、仲介業者を挟まずに、農家と小売業者が公的な相場データを見ながら価格と数量を話し合い、合意するまでを一か所で行える取引の仕組みです。',
+      'home.cta.login': 'ログインして試す', 'home.cta.signup': '会員登録について',
+      'home.trial': '🧪 現在は試験的な運営です。データはお使いのブラウザ内に保存され、実際の取引や支払いは行われません。ログイン画面のテスト用IDでお試しください。',
+      'home.why.title': 'なぜAPTか',
+      'home.why.1.t': '相場が見えにくい', 'home.why.1.d': '小規模農家は相場を知る手段が限られ、仲介を通すと価格差が生まれやすい状況があります。',
+      'home.why.2.t': '買い手も探すのが大変', 'home.why.2.d': '小売業者は、安く買える出品者を探して一件ずつ連絡する手間がかかります。',
+      'home.why.3.t': '直接つなぎ、記録を残す', 'home.why.3.d': '公的データを見ながら直接交渉でき、合意内容は履歴として双方に残ります。',
+      'home.how.title': 'ご利用の流れ',
+      'home.how.1.t': '相場を確認', 'home.how.1.d': '農業経済局（OAE）の週報にもとづく価格グラフで相場を見ます。',
+      'home.how.2.t': '農家が出品', 'home.how.2.d': '価格と数量を掲載します。商談の結果にあわせて、あとから変更もできます。',
+      'home.how.3.t': '小売業者が申し込み', 'home.how.3.d': '安い順のおすすめや全出品者から選び、取引を申し込みます。',
+      'home.how.4.t': '確認して成立', 'home.how.4.d': '農家は届いた申し込みを比べ、チャットで確認して1社を承諾します。他の申し込みには辞退が通知されます。',
+      'home.farmer.title': '👨‍🌾 農家の方へ', 'home.farmer.1': '価格推移グラフに自分の記録を追加できます', 'home.farmer.2': '複数の業者からの申し込みを一覧で比べられます', 'home.farmer.3': '出品の価格・数量はいつでも変更できます',
+      'home.market.title': '🏪 小売業者の方へ', 'home.market.1': '最安の出品者をおすすめとして表示します', 'home.market.2': '全出品者を作物別に確認できます', 'home.market.3': '農家ごとにチャットで条件を交渉できます',
+      'home.data.title': '参考にしているデータ',
+      'home.data.body': 'タイ農業経済局（OAE）が公表する週報の、全国平均の農家販売価格（ホムマリ籾・白米用籾・キャッサバ・トウモロコシ）を参考値として表示しています。取引価格の適正さを保証するものではありません。',
+      'login.title': 'ログイン', 'login.note': '試験運用中のため、パスワードは不要です。アカウントIDを入力してください。', 'login.id': 'アカウントID', 'login.btn': 'ログインする',
+      'login.err': 'このIDのアカウントは見つかりません。下のテスト用ID一覧から選んでください。', 'login.list': 'テスト用アカウント一覧（タップでIDを入力）',
+      'login.th.id': 'ID', 'login.th.type': '種別', 'login.th.name': '名前', 'login.role.farmer': '農家', 'login.role.market': '小売業者',
+      'signup.title': '会員登録', 'signup.body': '現在は試験運用中のため、新規の会員登録は受け付けていません。ログイン画面のテスト用アカウントIDで、すべての機能をお試しいただけます。', 'signup.btn': 'ログイン画面へ',
+      'pend.summary': '全体で {n}件の申し込みが届いています（{m}社）。内容とチャットを確認し、取引する業者を選んで「承諾して成立」を押してください。承諾すると、同じ出品への他の申し込みは自動で辞退となり、各業者に通知されます。',
+      'pend.mine': 'あなたが送った申し込みです。農家からの返答をお待ちください。',
+      'pend.group': '{crop} ・ 出品 {price} B/トン ・ 残り {left}トン ・ 申し込み {k}件', 'pend.top': '最高値', 'act.chat': '💬 チャットで確認',
+      'c.accept2': '{crop} {vol}トンを {price} B/トンで成立させますか？\n同じ出品への他の申し込み {k}件は、自動的に辞退となり各業者に通知されます。',
+      'sys.autodecline': '❌ 他の業者との取引が成立したため、この申し込みは辞退となりました：{crop} {vol}トン × {price} B/トン', 'hist.auto': '他社と成立のため自動辞退',
+      'ev.proposed': '📨 取引の申し込み', 'ev.countered': '🔁 条件の変更提案', 'card.stale': '条件が更新されました',
+      'th.pick': 'やり取りする業者', 'th.none': 'まだ業者からの連絡はありません。', 'th.n': '申し込み{n}件',
+      'badge.ok': '参考相場内', 'badge.high': '相場より高め', 'badge.low': '相場より安め',
+      'deal.title': '📋 直接取引の合意履歴', 'deal.farmer': '取引先農家', 'deal.crop': '品目', 'deal.price': '単価', 'deal.vol': '数量', 'deal.date': '日付', 'deal.none': 'まだ成立した取引はありません。',
+      'dm.title': '💬 農家との個別DM交渉', 'dm.pick': '出品者を選んで「やり取りする」を押してください', 'dm.pickbody': '取引先を選択するとチャットが開きます。',
+      'dm.header': '👩‍🌾 {name} とのDM（{crop}）', 'dm.ph': 'メッセージを入力 (Enterで送信)', 'dm.send': '送信', 'dm.me': 'あなた (小売)', 'dm.first': '最初のメッセージを送ってみましょう。',
+      'dm.agree': 'この条件で取引を申し込む', 'dm.confirm': '{name} と、{crop} {vol}トンを {price} B/トンで取引成立としますか？',
+      'dm.note': '※ このページと農家ページは同じブラウザ内でデータを共有します。',
+      'nav.stats': '📊 統計',
+      'stats.title': '📈 過去の農産物統計 (タイ)',
+      'stats.note': '生産量はFAOSTAT（国連食糧農業機関）の実績値（2014〜2024年）。価格はタイ農業経済局（OAE）週報の全国平均・農家渡し価格（2026年1〜7月）。「米」はホムマリと白米用籾の合計です。',
+      'crop.rice': '米 (ホムマリ+白米用籾)',
+      'stats.prod': '生産量の推移 (トン)', 'stats.price': '農家渡し価格の週次推移 (B/トン)',
+      'stats.year': '年', 'stats.prod.tbl': '生産量 (トン)',
+      'stats.src.fao': '出典: FAOSTAT Production QCL, Thailand（Our World in Data による整形）', 'stats.src.oae': '出典: タイ農業経済局 (OAE) 週報',
+      'route.title': '🚚 配送ルート (取引成立分)', 'route.none': '取引が成立すると、農場から買い手拠点までの配送ルートがここに表示されます。',
+      'route.from': '出発 (農場)', 'route.to': '到着 (買い手拠点)', 'route.dist': '直線距離', 'route.eta': '推定所要', 'route.days': '日 (トラック約300km/日)', 'route.openmap': '地図で見る'
+    },
+    th: {
+      'lang': 'ภาษา', 'login': 'เข้าสู่ระบบ:', 'err.save': 'ไม่สามารถบันทึกข้อมูลได้ (โปรดตรวจสอบการตั้งค่าการจัดเก็บของเบราว์เซอร์)',
+      'unit.bt': 'บาท/ตัน', 'unit.t': 'ตัน',
+      'crop.hommali': 'ข้าวเปลือกเจ้านาปีหอมมะลิ', 'crop.whitepaddy': 'ข้าวเปลือกเจ้า ความชื้น 15%', 'crop.cassava': 'หัวมันสำปะหลังสด', 'crop.maize': 'ข้าวโพดเลี้ยงสัตว์ (ความชื้นไม่เกิน 14.5%)',
+      'n.somchai': 'ไร่สมชาย', 'n.panupong': 'ฟาร์มภาณุพงศ์', 'n.bkk': 'บางกอก เซ็นทรัล ฟู้ดส์',
+      'n.boonmee': 'ฟาร์มบุญมี', 'n.malee': 'สวนมาลี', 'n.prasert': 'ไร่ประเสริฐ', 'n.kanya': 'ไร่กัญญา', 'n.wichai': 'ฟาร์มวิชัย', 'n.somsri': 'ไร่สมศรี', 'n.anan': 'ฟาร์มอนันต์',
+      'p.chiangmai': 'เชียงใหม่', 'p.korat': 'นครราชสีมา',
+      'p.surin': 'สุรินทร์', 'p.ubon': 'อุบลราชธานี', 'p.buriram': 'บุรีรัมย์', 'p.roiet': 'ร้อยเอ็ด', 'p.nakhonsawan': 'นครสวรรค์', 'p.sakaeo': 'สระแก้ว', 'p.phitsanulok': 'พิษณุโลก',
+      'src.farmer': 'เกษตรกร', 'src.retailer': 'ผู้ค้าปลีก',
+      'chart.title': '📈 กราฟราคาตามช่วงเวลา (กรอกข้อมูลได้)',
+      'chart.note': 'กรอกราคาที่ตรวจสอบแล้วพร้อมวันที่ ระบบจะแสดงในกราฟ จุดสีส้มคือข้อมูลจากรายงานรายสัปดาห์ของ สศก. (ราคาเฉลี่ยที่เกษตรกรขายได้ทั้งประเทศ) กดลิงก์ในตารางเพื่อเปิดไฟล์ต้นฉบับ',
+      'chart.crop': 'พืชที่ต้องการดู', 'chart.range': 'ช่วงราคา สศก. (ม.ค.–ก.ค.)', 'chart.latest': 'บันทึกล่าสุด',
+      'leg.farmer': 'ข้อมูลจากเกษตรกร', 'leg.retailer': 'ข้อมูลจากผู้ค้าปลีก', 'leg.ref': 'ข้อมูล สศก. (OAE)', 'leg.band': 'ช่วงราคา สศก.',
+      'chart.add': '➕ เพิ่มข้อมูลลงกราฟ', 'f.date': 'วันที่', 'f.price': 'ราคา (บาท/ตัน)', 'f.add': 'เพิ่ม',
+      'tbl.date': 'วันที่', 'tbl.price': 'ราคา (บาท/ตัน)', 'tbl.src': 'ผู้กรอก/แหล่งที่มา', 'tbl.none': 'ไม่มีข้อมูล', 'btn.del': 'ลบ',
+      'chart.empty': 'ยังไม่มีข้อมูลของพืชนี้', 'chart.aria': 'กราฟราคา {crop}',
+      'err.date': 'กรุณาระบุวันที่', 'err.price': 'กรุณากรอกราคาเป็นตัวเลขตั้งแต่ 1 ขึ้นไป',
+      'ok.added': 'เพิ่มราคา {price} บาท ของวันที่ {date} แล้ว', 'dup.confirm': 'มีข้อมูลของวันที่นี้อยู่แล้ว ต้องการบันทึกเพิ่มหรือไม่?',
+      'imp.title': '📥 นำเข้าจากไฟล์ CSV (เช่น FPMA Tool)',
+      'imp.note': 'เลือกไฟล์ CSV ที่มีคอลัมน์วันที่และราคา (วันที่รูปแบบ YYYY-MM หรือ YYYY-MM-DD) ข้อมูลจะถูกเพิ่มให้พืชที่เลือกอยู่',
+      'imp.unit': 'หน่วยราคาในไฟล์ CSV', 'imp.unit.t': 'บาท/ตัน', 'imp.unit.kg': 'บาท/กก. (แปลง ×1000)',
+      'imp.btn': 'ไฟล์ CSV', 'imp.done': 'นำเข้า {n} รายการแล้ว', 'imp.none': 'ไม่พบแถวที่นำเข้าได้',
+      'oae.title': '🌾 แหล่งข้อมูล: รายงานรายสัปดาห์ของ สศก. (OAE)', 'oae.week': 'สัปดาห์ (ปี 2026)', 'oae.link': 'ไฟล์ต้นฉบับ',
+      'oae.h.hommali': 'ข้าวหอมมะลิ', 'oae.h.whitepaddy': 'ข้าวเปลือกเจ้า', 'oae.h.cassava': 'มันสำปะหลัง', 'oae.h.maize': 'ข้าวโพด',
+      'oae.note': 'จุดสีส้มในกราฟใช้เฉพาะ "ราคาเฉลี่ยที่เกษตรกรขายได้ทั้งประเทศ" จากรายงานรายสัปดาห์ของสำนักงานเศรษฐกิจการเกษตร (สศก.) หน่วยบาท/ตัน (มันสำปะหลังและข้าวโพดแปลงจากบาท/กก. ×1000) กดลิงก์ PDF ในแต่ละแถวเพื่อดูต้นฉบับ',
+      'oae.disclaimer': '※ รายงาน สศก. ที่ใช้ได้ครอบคลุมถึงสัปดาห์ที่สิ้นสุด 5 ก.ค. 2026 เท่านั้น ยังไม่รวมราคาหลังจากนั้น ช่วงราคาคือค่าต่ำสุด–สูงสุดของเดือนม.ค.–ก.ค. ไม่ได้รับรองว่าเป็น "ราคาที่เหมาะสม" ในการซื้อขาย',
+      'farmer.title': 'APT - แดชบอร์ดเกษตรกร', 'farmer.h1': '👨‍🌾 APT System - แดชบอร์ดเกษตรกร',
+      'list.title': '🌾 ลงประกาศขายผลผลิต', 'list.crop': 'ชนิดพืช', 'list.price': 'ราคาที่ต้องการ (บาท/ตัน)', 'list.vol': 'ปริมาณที่ส่งได้ (ตัน)', 'list.btn': 'ลงประกาศในตลาด',
+      'hint.low': 'ต่ำกว่าช่วงราคาอ้างอิง ({lo}–{hi} บาท)', 'hint.high': 'สูงกว่าช่วงราคาอ้างอิง ({lo}–{hi} บาท) อาจจับคู่ได้ยากขึ้น', 'hint.ok': 'อยู่ในช่วงราคาอ้างอิง',
+      'list.err': 'กรุณากรอกราคาและปริมาณให้ถูกต้อง',
+      'log.title': '📋 ประวัติการลงประกาศของคุณ', 'log.empty': 'ยังไม่มีประกาศ', 'log.open': 'กำลังประกาศ', 'log.sold': 'ขายหมดแล้ว', 'log.unit': '{price} บาท/ตัน ・ {vol} ตัน',
+      'chat.title': '💬 ข้อความถึงผู้ค้าปลีก', 'chat.ph': 'พิมพ์ข้อความตอบกลับ (กด Enter เพื่อส่ง)', 'chat.send': 'ตอบกลับ', 'chat.me': 'คุณ (เกษตรกร)', 'chat.none': 'ยังไม่มีข้อความ',
+      'chat.note': '※ หน้านี้และหน้าผู้ค้าปลีกใช้ข้อมูลร่วมกันในเบราว์เซอร์เดียวกัน',
+      'greet': 'สวัสดีครับ/ค่ะ เห็นประกาศข้าวของคุณแล้ว ต้องการซื้อตรงโดยไม่ผ่านนายหน้าในราคาที่ประกาศ ปริมาณและเงื่อนไขโอเคไหมครับ/คะ?',
+      'mkt.title': 'APT - พอร์ทัลผู้ค้าปลีก', 'mkt.h1': '🏪 APT System - พอร์ทัลผู้ค้าปลีก',
+      'mkt.list.title': '🌾 ผลผลิตและเกษตรกรรายย่อยที่ลงประกาศ', 'mkt.producer': 'ผู้ผลิต', 'mkt.negotiate': 'เจรจา', 'mkt.nolist': 'ขณะนี้ไม่มีผลผลิตที่ลงประกาศ',
+      'mkt.rec.title': '⭐ ผู้ขายที่แนะนำ (เรียงจากราคาถูกสุด)', 'mkt.rec.note': 'เลือกพืชและปริมาณที่ต้องการ ระบบจะแสดงผู้ขาย 3 รายที่ราคาต่ำสุด กด "ติดต่อ" เพื่อส่งข้อความและเสนอซื้อขายทางด้านขวา',
+      'mkt.crop': 'พืช', 'mkt.need': 'ปริมาณที่ต้องการ (ตัน, ไม่บังคับ)', 'mkt.best': 'ถูกที่สุด', 'mkt.diff': 'แพงกว่าถูกที่สุด +{d} บาท', 'mkt.rec.none': 'ไม่มีผู้ขายที่ตรงเงื่อนไข ลองลดปริมาณที่ต้องการหรือเปลี่ยนชนิดพืช',
+      'mkt.all.show': 'ดูผู้ขายทั้งหมด ({n} ราย)', 'mkt.all.hide': 'ซ่อนรายชื่อผู้ขายทั้งหมด', 'mkt.all.filter': 'กรองตามพืช', 'mkt.all.every': 'ทุกชนิดพืช',
+      'mkt.th.farmer': 'ผู้ขาย・แหล่งผลิต', 'mkt.th.price': 'ราคา (บาท/ตัน)', 'mkt.th.vol': 'ปริมาณ (ตัน)', 'mkt.th.diff': 'ส่วนต่างจากราคาต่ำสุด (บาท)', 'mkt.act': 'ติดต่อ',
+      'mkt.sample': '※ ผู้ขายที่แสดงอยู่เป็นข้อมูลตัวอย่างสำหรับสาธิต เมื่อเกษตรกรลงประกาศในหน้าเกษตรกร จะแสดงที่นี่',
+      'app.title': 'APT - ซื้อขายตรงระหว่างเกษตรกรและผู้ค้าปลีก', 'role.title': 'กรุณาเลือกบทบาทของคุณ',
+      'role.note': 'สลับบทบาทได้ทุกเมื่อด้วยปุ่มด้านบน รายการที่เกษตรกรลงประกาศจะปรากฏในหน้าผู้ค้าปลีกทันที',
+      'role.farmer': 'ใช้งานในฐานะเกษตรกร', 'role.farmer.desc': 'ดูข้อมูลราคา ลงประกาศขาย และเจรจากับผู้ค้าปลีก',
+      'role.market': 'ใช้งานในฐานะผู้ค้าปลีก', 'role.market.desc': 'ค้นหาผู้ขายราคาถูกและติดต่อโดยตรง', 'role.switch': '🔄 สลับบทบาท',
+      'st.pending': 'รอตอบ', 'st.agreed': 'ตกลงแล้ว', 'st.declined': 'ปฏิเสธ', 'st.withdrawn': 'ยกเลิก',
+      'pend.title': '🔔 คำขอซื้อขาย (รอตอบ)', 'pend.none': 'ไม่มีคำขอที่รอตอบ', 'pend.waitme': 'รอคุณตอบ', 'pend.waitother': 'รออีกฝ่ายตอบ', 'pend.rounds': 'เปลี่ยนเงื่อนไข {n} ครั้ง',
+      'by.retailer': 'ข้อเสนอจากผู้ค้าปลีก', 'by.farmer': 'ข้อเสนอจากเกษตรกร',
+      'act.accept': 'ตกลงและยืนยัน', 'act.counter': 'เสนอเงื่อนไขใหม่', 'act.decline': 'ปฏิเสธ', 'act.withdraw': 'ยกเลิกคำขอ', 'act.send': 'ส่ง', 'act.cancel': 'ยกเลิก',
+      'demo.note': '※ การตอบของเกษตรกรตัวอย่าง (เดโม) ทำแทนได้ด้วยปุ่ม "เดโม" ด้านล่าง ในการใช้งานจริงเกษตรกรจะตอบเองในหน้าของตน', 'demo.accept': '(เดโม) ตกลงในนามเกษตรกร', 'demo.decline': '(เดโม) ปฏิเสธในนามเกษตรกร',
+      'offer.title': 'เสนอซื้อขาย', 'offer.price': 'ราคา (บาท/ตัน)', 'offer.vol': 'ปริมาณ (ตัน)', 'offer.left': 'คงเหลือ {left} ตัน', 'offer.sent': 'ส่งคำขอแล้ว เมื่อเกษตรกรตกลงจะถือว่าสำเร็จ',
+      'c.propose': 'เสนอซื้อ{crop} {vol} ตัน ราคา {price} บาท/ตัน จาก {name} ใช่หรือไม่?\nเมื่ออีกฝ่ายตกลงจะถือว่าสำเร็จ', 'c.accept': 'ยืนยันซื้อขาย{crop} {vol} ตัน ราคา {price} บาท/ตัน?\nเมื่อยืนยัน ปริมาณคงเหลือของประกาศจะลดลง',
+      'e.input': 'กรุณากรอกราคาและปริมาณให้ถูกต้อง', 'e.vol': 'ปริมาณเกินกว่าที่เหลือในประกาศ ({left} ตัน)', 'e.closed': 'ประกาศนี้ไม่เปิดรับในขณะนี้', 'e.dup': 'ประกาศนี้มีคำขอที่รอตอบอยู่แล้ว', 'e.state': 'คำขอนี้ถูกดำเนินการแล้วหรือไม่สามารถทำรายการได้',
+      'sys.proposed': '📨 คำขอซื้อขาย: {crop} {vol} ตัน × {price} บาท/ตัน', 'sys.accepted': '✅ ตกลงซื้อขายแล้ว: {crop} {vol} ตัน × {price} บาท/ตัน', 'sys.declined': '❌ คำขอถูกปฏิเสธ: {crop} {vol} ตัน × {price} บาท/ตัน', 'sys.route': '🚚 กำหนดเส้นทางขนส่งแล้ว: {from} → {to} · ประมาณ {dist} กม. · ~{days} วัน',
+      'sys.withdrawn': '↩️ ยกเลิกคำขอแล้ว: {crop} {vol} ตัน × {price} บาท/ตัน', 'sys.countered': '🔁 เสนอเงื่อนไขใหม่: {crop} {vol} ตัน × {price} บาท/ตัน',
+      'sys.price': '📝 เปลี่ยนราคาประกาศ ({crop}): {old} → {new} บาท/ตัน', 'sys.vol': '📝 เปลี่ยนปริมาณประกาศ ({crop}): {old} → {new} ตัน', 'sys.closed': '⏸ หยุดประกาศ ({crop})', 'sys.reopen': '▶ เปิดประกาศอีกครั้ง ({crop})',
+      'hist.title': '📋 ประวัติการตกลงซื้อขายโดยตรง', 'hist.filter': 'กรองตามสถานะ', 'hist.f.all': 'ทั้งหมด', 'hist.f.agreed': 'ตกลงแล้ว', 'hist.f.pending': 'รอตอบ', 'hist.f.closed': 'ปฏิเสธ/ยกเลิก', 'hist.sum': 'ตกลงแล้ว {n} รายการ ・ รวม {vol} ตัน ・ {amt} บาท',
+      'deal.partner': 'คู่ค้า', 'deal.total': 'มูลค่า (บาท)', 'deal.status': 'สถานะ',
+      'log.closed': 'หยุดประกาศ', 'log.left': 'เหลือ {vol} ตัน', 'log.agreed': 'ตกลงแล้ว {vol} ตัน', 'log.pend': 'รอตอบ {n} รายการ', 'log.edit': '✏️ แก้ไขราคา/ปริมาณ', 'log.stop': 'หยุดประกาศ', 'log.reopen': 'เปิดประกาศ', 'log.save': 'บันทึก', 'log.leftlabel': 'ปริมาณคงเหลือ (ตัน)',
+      'edit.range': 'ราคานี้อยู่นอกช่วงอ้างอิง ({lo}–{hi} บาท) ต้องการเปลี่ยนต่อหรือไม่?', 'edit.note': '※ การเปลี่ยนแปลงจะแจ้งผู้ค้าปลีกทางแชททันที เงื่อนไขของคำขอที่รอตอบอยู่จะไม่เปลี่ยน (ให้ใช้ "เสนอเงื่อนไขใหม่")',
+      'leg.deal': 'ราคาที่ตกลงซื้อขาย', 'src.deal': 'ราคาที่ตกลงซื้อขาย',
+      'n.chaophraya': 'เจ้าพระยาเทรดดิ้ง', 'n.isan': 'อีสานดิสทริบิวชัน',
+      'nav.signup': 'สมัครสมาชิก', 'nav.login': 'เข้าสู่ระบบ', 'nav.logout': 'ออกจากระบบ', 'nav.dash': 'ไปหน้าของฉัน',
+      'home.hero.title': 'เชื่อมเกษตรกรรายย่อยไทยกับผู้ค้าปลีกโดยตรง',
+      'home.hero.sub': 'โครงการ APT เป็นระบบที่ให้เกษตรกรและผู้ค้าปลีกดูข้อมูลราคาอ้างอิงจากหน่วยงานรัฐ เจรจาราคาและปริมาณ และตกลงซื้อขายกันได้ในที่เดียว โดยไม่ผ่านคนกลาง',
+      'home.cta.login': 'เข้าสู่ระบบเพื่อทดลอง', 'home.cta.signup': 'เกี่ยวกับการสมัครสมาชิก',
+      'home.trial': '🧪 ขณะนี้เป็นการทดลองใช้งาน ข้อมูลถูกเก็บในเบราว์เซอร์ของคุณ และไม่มีการซื้อขายหรือชำระเงินจริง ทดลองได้ด้วยรหัสทดสอบในหน้าเข้าสู่ระบบ',
+      'home.why.title': 'ทำไมต้อง APT',
+      'home.why.1.t': 'มองเห็นราคาตลาดยาก', 'home.why.1.d': 'เกษตรกรรายย่อยมีช่องทางดูราคาตลาดจำกัด และการผ่านคนกลางทำให้เกิดส่วนต่างราคาได้ง่าย',
+      'home.why.2.t': 'ผู้ซื้อก็หาผู้ขายยาก', 'home.why.2.d': 'ผู้ค้าปลีกต้องเสียเวลาติดต่อผู้ขายทีละราย เพื่อหาราคาที่ถูกที่สุด',
+      'home.why.3.t': 'เชื่อมโดยตรงและมีบันทึก', 'home.why.3.d': 'เจรจาโดยตรงพร้อมดูข้อมูลสาธารณะ และเก็บประวัติข้อตกลงไว้ให้ทั้งสองฝ่าย',
+      'home.how.title': 'ขั้นตอนการใช้งาน',
+      'home.how.1.t': 'ดูราคาตลาด', 'home.how.1.d': 'ดูกราฟราคาจากรายงานรายสัปดาห์ของสำนักงานเศรษฐกิจการเกษตร (สศก.)',
+      'home.how.2.t': 'เกษตรกรลงประกาศ', 'home.how.2.d': 'ลงราคาและปริมาณ และแก้ไขภายหลังได้ตามผลการเจรจา',
+      'home.how.3.t': 'ผู้ค้าปลีกส่งคำขอ', 'home.how.3.d': 'เลือกจากผู้ขายแนะนำ (ราคาต่ำสุด) หรือผู้ขายทั้งหมด แล้วเสนอซื้อขาย',
+      'home.how.4.t': 'ตรวจสอบและตกลง', 'home.how.4.d': 'เกษตรกรเปรียบเทียบคำขอที่ได้รับ ตรวจสอบทางแชท แล้วตอบรับ 1 ราย ผู้ที่เหลือจะได้รับแจ้งว่าถูกปฏิเสธ',
+      'home.farmer.title': '👨‍🌾 สำหรับเกษตรกร', 'home.farmer.1': 'เพิ่มบันทึกราคาของตนเองในกราฟได้', 'home.farmer.2': 'เปรียบเทียบคำขอจากหลายผู้ค้าในหน้าเดียว', 'home.farmer.3': 'แก้ไขราคา/ปริมาณของประกาศได้ทุกเมื่อ',
+      'home.market.title': '🏪 สำหรับผู้ค้าปลีก', 'home.market.1': 'แสดงผู้ขายราคาต่ำสุดเป็นข้อเสนอแนะ', 'home.market.2': 'ดูผู้ขายทั้งหมดแยกตามพืช', 'home.market.3': 'เจรจาเงื่อนไขกับเกษตรกรแต่ละรายทางแชท',
+      'home.data.title': 'ข้อมูลที่ใช้อ้างอิง',
+      'home.data.body': 'แสดงราคาเฉลี่ยที่เกษตรกรขายได้ทั่วประเทศจากรายงานรายสัปดาห์ของ สศก. (ข้าวเปลือกหอมมะลิ ข้าวเปลือกเจ้า มันสำปะหลัง ข้าวโพด) เป็นค่าอ้างอิง ไม่ได้รับรองความเหมาะสมของราคาซื้อขาย',
+      'login.title': 'เข้าสู่ระบบ', 'login.note': 'ช่วงทดลองไม่ต้องใช้รหัสผ่าน กรุณากรอกรหัสบัญชี', 'login.id': 'รหัสบัญชี', 'login.btn': 'เข้าสู่ระบบ',
+      'login.err': 'ไม่พบบัญชีของรหัสนี้ กรุณาเลือกจากรายการบัญชีทดสอบด้านล่าง', 'login.list': 'รายการบัญชีทดสอบ (แตะเพื่อกรอกรหัส)',
+      'login.th.id': 'รหัส', 'login.th.type': 'ประเภท', 'login.th.name': 'ชื่อ', 'login.role.farmer': 'เกษตรกร', 'login.role.market': 'ผู้ค้าปลีก',
+      'signup.title': 'สมัครสมาชิก', 'signup.body': 'ขณะนี้อยู่ระหว่างทดลองใช้งาน จึงยังไม่เปิดรับสมัครสมาชิกใหม่ สามารถทดลองทุกฟังก์ชันได้ด้วยบัญชีทดสอบในหน้าเข้าสู่ระบบ', 'signup.btn': 'ไปหน้าเข้าสู่ระบบ',
+      'pend.summary': 'ได้รับคำขอทั้งหมด {n} รายการ (จาก {m} ราย) ตรวจสอบรายละเอียดและแชท แล้วเลือกรายที่จะซื้อขายด้วยโดยกด "ตกลงและยืนยัน" คำขออื่นของประกาศเดียวกันจะถูกปฏิเสธอัตโนมัติและแจ้งผู้ค้า',
+      'pend.mine': 'คำขอที่คุณส่ง กรุณารอเกษตรกรตอบ',
+      'pend.group': '{crop} ・ ประกาศ {price} บาท/ตัน ・ เหลือ {left} ตัน ・ {k} คำขอ', 'pend.top': 'สูงสุด', 'act.chat': '💬 ตรวจสอบทางแชท',
+      'c.accept2': 'ยืนยันซื้อขาย{crop} {vol} ตัน ราคา {price} บาท/ตัน?\nคำขออื่นอีก {k} รายการของประกาศเดียวกันจะถูกปฏิเสธอัตโนมัติและแจ้งผู้ค้า',
+      'sys.autodecline': '❌ คำขอนี้ถูกปฏิเสธเนื่องจากตกลงซื้อขายกับผู้ค้ารายอื่นแล้ว: {crop} {vol} ตัน × {price} บาท/ตัน', 'hist.auto': 'ปฏิเสธอัตโนมัติ (ตกลงกับรายอื่น)',
+      'ev.proposed': '📨 คำขอซื้อขาย', 'ev.countered': '🔁 เสนอเงื่อนไขใหม่', 'card.stale': 'เงื่อนไขถูกอัปเดตแล้ว',
+      'th.pick': 'ผู้ค้าที่จะคุยด้วย', 'th.none': 'ยังไม่มีผู้ค้าติดต่อเข้ามา', 'th.n': 'คำขอ {n}',
+      'badge.ok': 'อยู่ในช่วงอ้างอิง', 'badge.high': 'สูงกว่าราคาอ้างอิง', 'badge.low': 'ต่ำกว่าราคาอ้างอิง',
+      'deal.title': '📋 ประวัติการตกลงซื้อขายโดยตรง', 'deal.farmer': 'เกษตรกร', 'deal.crop': 'สินค้า', 'deal.price': 'ราคาต่อตัน', 'deal.vol': 'ปริมาณ', 'deal.date': 'วันที่', 'deal.none': 'ยังไม่มีการตกลงซื้อขาย',
+      'dm.title': '💬 เจรจากับเกษตรกรทางข้อความ', 'dm.pick': 'เลือกผู้ขายแล้วกด "ติดต่อ"', 'dm.pickbody': 'เลือกคู่ค้าเพื่อเปิดแชท',
+      'dm.header': '👩‍🌾 แชทกับ {name} ({crop})', 'dm.ph': 'พิมพ์ข้อความ (กด Enter เพื่อส่ง)', 'dm.send': 'ส่ง', 'dm.me': 'คุณ (ผู้ค้าปลีก)', 'dm.first': 'ลองส่งข้อความแรกดู',
+      'dm.agree': 'เสนอซื้อขายตามเงื่อนไขนี้', 'dm.confirm': 'ยืนยันซื้อขาย {crop} {vol} ตัน กับ {name} ที่ {price} บาท/ตัน หรือไม่?',
+      'dm.note': '※ หน้านี้และหน้าเกษตรกรใช้ข้อมูลร่วมกันในเบราว์เซอร์เดียวกัน',
+      'nav.stats': '📊 สถิติ',
+      'stats.title': '📈 สถิติผลผลิตการเกษตรย้อนหลัง (ไทย)',
+      'stats.note': 'ปริมาณการผลิตเป็นค่าจริงจาก FAOSTAT (2014–2024) ราคาเป็นค่าเฉลี่ยทั่วประเทศจากรายงานรายสัปดาห์ของ สศก. (ม.ค.–ก.ค. 2026) “ข้าว” รวมหอมมะลิและข้าวเปลือก',
+      'crop.rice': 'ข้าว (หอมมะลิ + ข้าวเปลือก)',
+      'stats.prod': 'ปริมาณการผลิต (ตัน)', 'stats.price': 'ราคาฟาร์มรายสัปดาห์ (บาท/ตัน)',
+      'stats.year': 'ปี', 'stats.prod.tbl': 'ปริมาณการผลิต (ตัน)',
+      'stats.src.fao': 'ที่มา: FAOSTAT Production QCL, Thailand (เรียบเรียงโดย Our World in Data)', 'stats.src.oae': 'ที่มา: สำนักงานเศรษฐกิจการเกษตร (สศก.)',
+      'route.title': '🚚 เส้นทางขนส่ง (ดีลที่ตกลงแล้ว)', 'route.none': 'เมื่อดีลสำเร็จ เส้นทางจากฟาร์มไปยังจุดรับของผู้ซื้อจะแสดงที่นี่',
+      'route.from': 'ต้นทาง (ฟาร์ม)', 'route.to': 'ปลายทาง (ผู้ซื้อ)', 'route.dist': 'ระยะทางเส้นตรง', 'route.eta': 'เวลาโดยประมาณ', 'route.days': 'วัน (รถบรรทุก ~300 กม./วัน)', 'route.openmap': 'ดูแผนที่'
+    },
+    en: {
+      'lang': 'Language', 'login': 'Signed in as:', 'err.save': 'Could not save data (please check your browser storage settings).',
+      'unit.bt': 'THB/t', 'unit.t': 't',
+      'crop.hommali': 'Hom Mali paddy (premium jasmine)', 'crop.whitepaddy': 'White paddy (15% moisture)', 'crop.cassava': 'Fresh cassava roots', 'crop.maize': 'Feed maize (≤14.5% moisture)',
+      'n.somchai': 'Somchai Farm', 'n.panupong': 'Panupong Farm', 'n.bkk': 'Bangkok Central Foods',
+      'n.boonmee': 'Boonmee Farm', 'n.malee': 'Malee Farm', 'n.prasert': 'Prasert Farm', 'n.kanya': 'Kanya Farm', 'n.wichai': 'Wichai Farm', 'n.somsri': 'Somsri Farm', 'n.anan': 'Anan Farm',
+      'p.chiangmai': 'Chiang Mai', 'p.korat': 'Nakhon Ratchasima',
+      'p.surin': 'Surin', 'p.ubon': 'Ubon Ratchathani', 'p.buriram': 'Buriram', 'p.roiet': 'Roi Et', 'p.nakhonsawan': 'Nakhon Sawan', 'p.sakaeo': 'Sa Kaeo', 'p.phitsanulok': 'Phitsanulok',
+      'src.farmer': 'Farmer', 'src.retailer': 'Retailer',
+      'chart.title': '📈 Price trend chart (enter data)',
+      'chart.note': 'Enter confirmed prices with a date and they appear on the chart. Orange dots are weekly reports from the Office of Agricultural Economics (OAE): national average farm-gate prices. Use the links in the table to open the source PDF.',
+      'chart.crop': 'Crop', 'chart.range': 'OAE range (Jan–Jul)', 'chart.latest': 'Latest record',
+      'leg.farmer': 'Farmer input', 'leg.retailer': 'Retailer input', 'leg.ref': 'OAE data', 'leg.band': 'OAE range',
+      'chart.add': '➕ Add a data point', 'f.date': 'Date', 'f.price': 'Price (THB/t)', 'f.add': 'Add',
+      'tbl.date': 'Date', 'tbl.price': 'Price (THB/t)', 'tbl.src': 'Entered by / source', 'tbl.none': 'No data', 'btn.del': 'Delete',
+      'chart.empty': 'No data for this crop yet.', 'chart.aria': 'Price trend chart for {crop}',
+      'err.date': 'Please enter a date.', 'err.price': 'Please enter a price of 1 or more.',
+      'ok.added': 'Added {price} THB for {date}.', 'dup.confirm': 'A record for this date already exists. Add another?',
+      'imp.title': '📥 Bulk import from CSV (e.g. FPMA Tool)',
+      'imp.note': 'Choose a CSV with a date column and a price column (dates as YYYY-MM or YYYY-MM-DD). Rows are added to the crop currently shown.',
+      'imp.unit': 'Price unit in the CSV', 'imp.unit.t': 'THB per tonne', 'imp.unit.kg': 'THB per kg (converted ×1000)',
+      'imp.btn': 'CSV file', 'imp.done': 'Imported {n} rows.', 'imp.none': 'No importable rows were found.',
+      'oae.title': '🌾 Data source: OAE weekly reports', 'oae.week': 'Week (2026)', 'oae.link': 'Source PDF',
+      'oae.h.hommali': 'Hom Mali paddy', 'oae.h.whitepaddy': 'White paddy', 'oae.h.cassava': 'Cassava', 'oae.h.maize': 'Feed maize',
+      'oae.note': 'The orange dots on the chart use only the national average farm-gate prices from weekly reports of the Office of Agricultural Economics (OAE), Thailand. Unit: THB per tonne (cassava and maize converted from OAE THB/kg ×1000). Open the PDF link on each row to check the original.',
+      'oae.disclaimer': '* The latest OAE report I could retrieve covers the week ending 5 July 2026; later prices are not included. The range is the Jan–Jul minimum to maximum and does not guarantee a fair trading price.',
+      'farmer.title': 'APT - Farmer Dashboard', 'farmer.h1': '👨‍🌾 APT System - Farmer Dashboard',
+      'list.title': '🌾 List your crops for sale', 'list.crop': 'Crop', 'list.price': 'Asking price (THB/t)', 'list.vol': 'Available volume (t)', 'list.btn': 'Publish to market',
+      'hint.low': 'Below the reference range ({lo}–{hi} THB).', 'hint.high': 'Above the reference range ({lo}–{hi} THB); it may be harder to match.', 'hint.ok': 'Within the reference range.',
+      'list.err': 'Please enter a valid price and volume.',
+      'log.title': '📋 Your listings', 'log.empty': 'No listings yet.', 'log.open': 'Listed', 'log.sold': 'Sold out', 'log.unit': '{price} THB/t ・ {vol} t',
+      'chat.title': '💬 Messages with retailers', 'chat.ph': 'Type a reply (Enter to send)', 'chat.send': 'Reply', 'chat.me': 'You (farmer)', 'chat.none': 'No messages yet.',
+      'chat.note': '* This page and the retailer page share data within the same browser.',
+      'greet': "Hello! I saw your rice listing. I'd like to buy directly, without a broker, at your listed price. Are the volume and terms OK for you?",
+      'mkt.title': 'APT - Retailer Portal', 'mkt.h1': '🏪 APT System - Retailer Portal',
+      'mkt.list.title': '🌾 Listed crops & smallholder farmers', 'mkt.producer': 'Producer', 'mkt.negotiate': 'Negotiate', 'mkt.nolist': 'There are no listings right now.',
+      'mkt.rec.title': '⭐ Recommended sellers (lowest price first)', 'mkt.rec.note': 'Pick a crop and the volume you need to see the 3 lowest-priced sellers. Press "Chat" to message a seller and propose a deal on the right.',
+      'mkt.crop': 'Crop', 'mkt.need': 'Volume needed (t, optional)', 'mkt.best': 'Lowest', 'mkt.diff': '+{d} THB vs lowest', 'mkt.rec.none': 'No seller matches. Try a smaller volume or another crop.',
+      'mkt.all.show': 'View all sellers ({n})', 'mkt.all.hide': 'Hide all sellers', 'mkt.all.filter': 'Filter by crop', 'mkt.all.every': 'All crops',
+      'mkt.th.farmer': 'Seller / origin', 'mkt.th.price': 'Price (THB/t)', 'mkt.th.vol': 'Volume (t)', 'mkt.th.diff': 'vs lowest (THB)', 'mkt.act': 'Chat',
+      'mkt.sample': '* The sellers shown are demo samples. Listings made on the farmer page appear here too.',
+      'app.title': 'APT - Direct trade for farmers and retailers', 'role.title': 'Choose your role',
+      'role.note': 'You can switch any time with the button at the top. Listings made as a farmer show up instantly on the retailer side.',
+      'role.farmer': 'Use as a farmer', 'role.farmer.desc': 'Check price data, list your crops and negotiate with retailers',
+      'role.market': 'Use as a retailer', 'role.market.desc': 'Find the lowest-priced sellers and chat with them directly', 'role.switch': '🔄 Switch role',
+      'st.pending': 'Awaiting reply', 'st.agreed': 'Agreed', 'st.declined': 'Declined', 'st.withdrawn': 'Withdrawn',
+      'pend.title': '🔔 Deal proposals (awaiting reply)', 'pend.none': 'No proposals awaiting a reply.', 'pend.waitme': 'Your reply needed', 'pend.waitother': 'Waiting for the other side', 'pend.rounds': '{n} change(s) to terms',
+      'by.retailer': 'Offered by the retailer', 'by.farmer': 'Offered by the farmer',
+      'act.accept': 'Accept & close deal', 'act.counter': 'Change terms & reply', 'act.decline': 'Decline', 'act.withdraw': 'Withdraw', 'act.send': 'Send', 'act.cancel': 'Cancel',
+      'demo.note': '* Replies for the sample sellers (demo) can be made with the "Demo" buttons below. In real use, the farmer replies from their own screen.', 'demo.accept': '(Demo) Accept as the farmer', 'demo.decline': '(Demo) Decline as the farmer',
+      'offer.title': 'Propose a deal', 'offer.price': 'Price (THB/t)', 'offer.vol': 'Volume (t)', 'offer.left': '{left} t left', 'offer.sent': 'Proposal sent. The deal closes when the farmer accepts.',
+      'c.propose': 'Propose {vol} t of {crop} at {price} THB/t to {name}?\nThe deal closes when they accept.', 'c.accept': 'Close the deal for {vol} t of {crop} at {price} THB/t?\nThe listing\'s remaining volume will drop by that amount.',
+      'e.input': 'Enter a valid price and volume.', 'e.vol': 'The volume exceeds what is left on the listing ({left} t).', 'e.closed': 'This listing is not accepting offers right now.', 'e.dup': 'This listing already has a proposal awaiting a reply.', 'e.state': 'This proposal was already handled or cannot be changed.',
+      'sys.proposed': '📨 Deal proposed: {crop} {vol} t × {price} THB/t', 'sys.accepted': '✅ Deal agreed: {crop} {vol} t × {price} THB/t', 'sys.declined': '❌ Proposal declined: {crop} {vol} t × {price} THB/t', 'sys.route': '🚚 Delivery route fixed: {from} → {to} · ~{dist} km · ~{days} days',
+      'sys.withdrawn': '↩️ Proposal withdrawn: {crop} {vol} t × {price} THB/t', 'sys.countered': '🔁 Terms changed: {crop} {vol} t × {price} THB/t',
+      'sys.price': '📝 Listing price changed ({crop}): {old} → {new} THB/t', 'sys.vol': '📝 Listing volume changed ({crop}): {old} → {new} t', 'sys.closed': '⏸ Listing paused ({crop})', 'sys.reopen': '▶ Listing reopened ({crop})',
+      'hist.title': '📋 Direct-deal agreement history', 'hist.filter': 'Filter by status', 'hist.f.all': 'All', 'hist.f.agreed': 'Agreed', 'hist.f.pending': 'Awaiting reply', 'hist.f.closed': 'Declined / withdrawn', 'hist.sum': 'Agreed: {n} ・ total {vol} t ・ {amt} THB',
+      'deal.partner': 'Partner', 'deal.total': 'Amount (THB)', 'deal.status': 'Status',
+      'log.closed': 'Paused', 'log.left': '{vol} t left', 'log.agreed': 'Agreed {vol} t', 'log.pend': '{n} awaiting reply', 'log.edit': '✏️ Edit price / volume', 'log.stop': 'Pause listing', 'log.reopen': 'Reopen', 'log.save': 'Save', 'log.leftlabel': 'Remaining volume (t)',
+      'edit.range': 'This price is outside the reference range ({lo}–{hi} THB). Change it anyway?', 'edit.note': '* Changes are posted to the retailer\'s chat right away. Proposals already awaiting a reply keep their terms (use "Change terms & reply" for those).',
+      'leg.deal': 'Agreed deals', 'src.deal': 'Agreed deals',
+      'n.chaophraya': 'Chao Phraya Trading', 'n.isan': 'Isan Distribution',
+      'nav.signup': 'Sign up', 'nav.login': 'Log in', 'nav.logout': 'Log out', 'nav.dash': 'My page',
+      'home.hero.title': 'Connecting Thai smallholder farmers and retailers directly.',
+      'home.hero.sub': 'The APT project lets farmers and retailers look at public reference prices, negotiate price and volume, and reach an agreement in one place, without middlemen.',
+      'home.cta.login': 'Log in to try it', 'home.cta.signup': 'About signing up',
+      'home.trial': '🧪 This is a trial service. Data is stored in your own browser and no real trades or payments take place. Use the test account IDs on the login page.',
+      'home.why.title': 'Why APT',
+      'home.why.1.t': 'Prices are hard to see', 'home.why.1.d': 'Smallholders have few ways to check market prices, and going through middlemen makes price gaps easy to arise.',
+      'home.why.2.t': 'Buyers struggle to search too', 'home.why.2.d': 'Retailers must contact sellers one by one to find the cheapest supplier.',
+      'home.why.3.t': 'Connect directly, keep a record', 'home.why.3.d': 'Negotiate directly while viewing public data; agreements are kept as history for both sides.',
+      'home.how.title': 'How it works',
+      'home.how.1.t': 'Check prices', 'home.how.1.d': 'View a price chart based on the weekly reports of the Office of Agricultural Economics (OAE).',
+      'home.how.2.t': 'Farmers list crops', 'home.how.2.d': 'Post a price and volume, and change them later as negotiations require.',
+      'home.how.3.t': 'Retailers propose', 'home.how.3.d': 'Pick from the cheapest recommended sellers or all sellers, and propose a deal.',
+      'home.how.4.t': 'Review and agree', 'home.how.4.d': 'The farmer compares the proposals received, checks details in chat and accepts one. The others are told they were declined.',
+      'home.farmer.title': '👨‍🌾 For farmers', 'home.farmer.1': 'Add your own records to the price chart', 'home.farmer.2': 'Compare proposals from several retailers at once', 'home.farmer.3': 'Change a listing\'s price or volume at any time',
+      'home.market.title': '🏪 For retailers', 'home.market.1': 'See the cheapest sellers as recommendations', 'home.market.2': 'Browse all sellers by crop', 'home.market.3': 'Negotiate terms with each farmer in chat',
+      'home.data.title': 'Reference data',
+      'home.data.body': 'We show the national average farm-gate prices (Hom Mali paddy, white-rice paddy, cassava, maize) from the weekly reports of Thailand\'s Office of Agricultural Economics (OAE) as reference values. They do not guarantee that a trade price is fair.',
+      'login.title': 'Log in', 'login.note': 'No password is needed during the trial. Enter an account ID.', 'login.id': 'Account ID', 'login.btn': 'Log in',
+      'login.err': 'No account found for this ID. Pick one from the test accounts below.', 'login.list': 'Test accounts (tap to fill in the ID)',
+      'login.th.id': 'ID', 'login.th.type': 'Type', 'login.th.name': 'Name', 'login.role.farmer': 'Farmer', 'login.role.market': 'Retailer',
+      'signup.title': 'Sign up', 'signup.body': 'New registrations are not open during the trial. You can try every feature with the test account IDs on the login page.', 'signup.btn': 'Go to log in',
+      'pend.summary': '{n} proposal(s) received in total (from {m} retailer(s)). Review the details and chat, choose who to deal with and press "Accept & close deal". The other proposals for the same listing are declined automatically and those retailers are notified.',
+      'pend.mine': 'These are the proposals you sent. Please wait for the farmer\'s reply.',
+      'pend.group': '{crop} ・ listed {price} THB/t ・ {left} t left ・ {k} proposal(s)', 'pend.top': 'Highest', 'act.chat': '💬 Check in chat',
+      'c.accept2': 'Close the deal for {vol} t of {crop} at {price} THB/t?\nThe other {k} proposal(s) for the same listing will be declined automatically and those retailers notified.',
+      'sys.autodecline': '❌ This proposal was declined because a deal was closed with another retailer: {crop} {vol} t × {price} THB/t', 'hist.auto': 'Auto-declined (deal closed with another)',
+      'ev.proposed': '📨 Deal proposal', 'ev.countered': '🔁 Terms changed', 'card.stale': 'Terms were updated',
+      'th.pick': 'Retailer to chat with', 'th.none': 'No retailer has contacted you yet.', 'th.n': '{n} proposal(s)',
+      'badge.ok': 'In range', 'badge.high': 'Above reference', 'badge.low': 'Below reference',
+      'deal.title': '📋 Direct deal history', 'deal.farmer': 'Farmer', 'deal.crop': 'Crop', 'deal.price': 'Unit price', 'deal.vol': 'Volume', 'deal.date': 'Date', 'deal.none': 'No deals yet.',
+      'dm.title': '💬 Direct messages with farmers', 'dm.pick': 'Pick a seller and press "Chat"', 'dm.pickbody': 'Select a partner to open the chat.',
+      'dm.header': '👩‍🌾 Chat with {name} ({crop})', 'dm.ph': 'Type a message (Enter to send)', 'dm.send': 'Send', 'dm.me': 'You (retailer)', 'dm.first': 'Send the first message.',
+      'dm.agree': 'Propose a deal on these terms', 'dm.confirm': 'Confirm a deal with {name}: {vol} t of {crop} at {price} THB/t?',
+      'dm.note': '* This page and the farmer page share data within the same browser.',
+      'nav.stats': '📊 Stats',
+      'stats.title': '📈 Historical crop statistics (Thailand)',
+      'stats.note': 'Production volumes are actual FAOSTAT figures (2014–2024). Prices are weekly national farm-gate averages from Thailand OAE (Jan–Jul 2026). “Rice” covers Hom Mali and white paddy combined.',
+      'crop.rice': 'Rice (Hom Mali + white paddy)',
+      'stats.prod': 'Production trend (tonnes)', 'stats.price': 'Weekly farm-gate prices (THB/t)',
+      'stats.year': 'Year', 'stats.prod.tbl': 'Production (t)',
+      'stats.src.fao': 'Source: FAOSTAT Production QCL, Thailand (shaped by Our World in Data)', 'stats.src.oae': 'Source: Office of Agricultural Economics (OAE), Thailand',
+      'route.title': '🚚 Delivery routes (agreed deals)', 'route.none': 'When a deal is agreed, the route from the farm to the buyer hub appears here.',
+      'route.from': 'Origin (farm)', 'route.to': 'Destination (buyer hub)', 'route.dist': 'Straight-line distance', 'route.eta': 'Estimated transit', 'route.days': 'days (truck ~300 km/day)', 'route.openmap': 'View map'
+    }
+  };
+
+  let lang = 'ja';
+  try { const l = localStorage.getItem(LKEY); if (T[l]) lang = l; } catch (e) {}
+
+  const t = (k, v) => {
+    let s = (T[lang] && T[lang][k] != null) ? T[lang][k] : (T.ja[k] != null ? T.ja[k] : k);
+    if (v) s = s.replace(/\{(\w+)\}/g, (m, n) => (v[n] != null ? v[n] : m));
+    return s;
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const today = () => new Date().toLocaleDateString('sv-SE');
+  const fmt = n => Number(n).toLocaleString('en-US');
+
+  // ---- 初期データ（公開情報にもとづく参考値） ----
+  function seed() {
+    const P = [];
+    OAE.weeks.forEach(w => {
+      const url = OAE_BASE + w[2], note = 'OAE ' + w[0].slice(5) + '〜' + w[1].slice(5), date = w[1];
+      ['hommali', 'whitepaddy', 'cassava', 'maize'].forEach((crop, i) => P.push({ id: uid(), crop, date, price: w[3 + i], source: 'ref', note, url }));
+    });
+    return {
+      prices: P,
+      listings: [
+        ['L1', 'somchai', 'chiangmai', 'hommali', 16000, 8], ['L2', 'boonmee', 'surin', 'hommali', 15400, 8], ['L3', 'malee', 'ubon', 'hommali', 15800, 6],
+        ['L4', 'kanya', 'roiet', 'hommali', 15600, 20], ['L5', 'prasert', 'buriram', 'hommali', 16300, 5],
+        ['L6', 'prasert', 'buriram', 'whitepaddy', 7500, 30], ['L7', 'wichai', 'nakhonsawan', 'whitepaddy', 7700, 25], ['L8', 'anan', 'phitsanulok', 'whitepaddy', 7300, 10],
+        ['L9', 'malee', 'ubon', 'whitepaddy', 7900, 15], ['L10', 'panupong', 'korat', 'cassava', 2600, 15], ['L11', 'somsri', 'sakaeo', 'cassava', 2450, 40],
+        ['L12', 'wichai', 'nakhonsawan', 'cassava', 2700, 22], ['L13', 'boonmee', 'surin', 'cassava', 2550, 12], ['L14', 'somsri', 'sakaeo', 'maize', 8100, 18],
+        ['L15', 'anan', 'phitsanulok', 'maize', 8300, 9], ['L16', 'panupong', 'korat', 'maize', 7950, 30]
+      ].map(r => ({ id: r[0], farmer: r[1], province: r[2], crop: r[3], price: r[4], volume: r[5], date: today(), closed: false })),
+      chats: {
+        'somchai|bkk': [{ from: 'retailer', key: 'greet', time: Date.now() }],
+        'somchai|chaophraya': [{ from: 'sys', kind: 'deal', dealId: 'D1', rev: 0, event: 'proposed', by: 'retailer', crop: 'hommali', vol: 5, price: 15800, time: Date.now() }],
+        'somchai|isan': [{ from: 'sys', kind: 'deal', dealId: 'D2', rev: 0, event: 'proposed', by: 'retailer', crop: 'hommali', vol: 3, price: 15500, time: Date.now() }],
+        'boonmee|chaophraya': [
+          { from: 'sys', kind: 'deal', dealId: 'D3', rev: 1, event: 'accepted', by: 'farmer', crop: 'hommali', vol: 4, price: 15600, time: Date.now() },
+          { from: 'sys', key: 'sys.route', vars: { from: 'スリン県', to: 'チャオプラヤー商事', dist: 346, days: 1 }, time: Date.now() }
+        ]
+      },
+      deals: [
+        { id: 'D1', listingId: 'L1', farmer: 'somchai', retailer: 'chaophraya', crop: 'hommali', price: 15800, volume: 5, status: 'pending', by: 'retailer', rounds: 0, created: today(), date: today() },
+        { id: 'D2', listingId: 'L1', farmer: 'somchai', retailer: 'isan', crop: 'hommali', price: 15500, volume: 3, status: 'pending', by: 'retailer', rounds: 0, created: today(), date: today() },
+        { id: 'D3', listingId: 'L2', farmer: 'boonmee', retailer: 'chaophraya', crop: 'hommali', price: 15600, volume: 4, status: 'agreed', by: 'farmer', rounds: 1, created: today(), date: today() }
+      ]
+    };
+  }
+
+  const APT = { t, esc, uid, today, fmt, CROPS, LANGS, OAE };
+  APT.GEO = GEO; APT.FAO_PROD = FAO_PROD;
+  const subs = [];
+  let warned = false;
+  function persist(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { if (!warned) { warned = true; console.warn('APT: localStorage unavailable; running in memory only'); } return false; } }
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.prices && s.listings && s.chats && s.deals) return s; } catch (e) {}
+    const s = seed(); persist(s); return s;
+  }
+  APT.state = load();
+  APT.subscribe = f => subs.push(f);
+  APT.emit = () => subs.forEach(f => f());
+  APT.changed = () => { persist(APT.state); APT.emit(); };
+  APT.lang = () => lang;
+
+  APT.applyI18n = root => {
+    root = root || document;
+    document.documentElement.lang = lang;
+    root.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+    root.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+  };
+  APT.setLang = l => {
+    if (!T[l]) return;
+    lang = l;
+    try { localStorage.setItem(LKEY, l); } catch (e) {}
+    APT.applyI18n(document);
+    APT.emit();
+  };
+  window.addEventListener('storage', e => {
+    if (e.key === KEY) { APT.state = load(); APT.emit(); }
+    if (e.key === LKEY && T[e.newValue]) { lang = e.newValue; APT.applyI18n(document); APT.emit(); }
+  });
+
+  APT.mountLangSwitch = el => {
+    el.className = 'lang';
+    el.innerHTML = `<select aria-label="Language">${Object.keys(LANGS).map(k => `<option value="${k}">${LANGS[k]}</option>`).join('')}</select>`;
+    const s = el.querySelector('select');
+    s.value = lang;
+    s.addEventListener('change', () => APT.setLang(s.value));
+    APT.subscribe(() => { s.value = lang; });
+  };
+
+  const srcLabel = p => (p.source === 'ref' ? (p.note || t('leg.ref')) : t('src.' + p.source));
+  const dotColor = p => (p.source === 'deal' ? '#6a1b9a' : p.source === 'retailer' ? '#0288d1' : p.source === 'ref' ? '#ef6c00' : '#2e7d32');
+
+  // ---- SVG折れ線グラフ ----
+  APT.drawChart = (el, pts, crop) => {
+    const [lo, hi] = CROPS[crop].range;
+    pts = pts.slice().sort((a, b) => a.date.localeCompare(b.date));
+    if (!pts.length) { el.innerHTML = `<div class="empty">${esc(t('chart.empty'))}</div>`; return; }
+    const W = 640, H = 280, m = { l: 62, r: 18, t: 16, b: 38 };
+    let ymin = Math.min(lo, ...pts.map(p => p.price)), ymax = Math.max(hi, ...pts.map(p => p.price));
+    const pad = (ymax - ymin) * 0.12 || 100; ymin -= pad; ymax += pad;
+    const tm = d => new Date(d + 'T00:00:00').getTime();
+    let t0 = tm(pts[0].date), t1 = tm(pts[pts.length - 1].date);
+    if (t0 === t1) { t0 -= 864e5 * 3; t1 += 864e5 * 3; }
+    const X = d => m.l + (tm(d) - t0) / (t1 - t0) * (W - m.l - m.r);
+    const Y = v => m.t + (1 - (v - ymin) / (ymax - ymin)) * (H - m.t - m.b);
+    let g = `<rect x="${m.l}" y="${Y(hi)}" width="${W - m.l - m.r}" height="${Y(lo) - Y(hi)}" fill="#c8e6c9" opacity=".6"/>`;
+    for (let i = 0; i <= 4; i++) {
+      const v = ymin + (ymax - ymin) * i / 4, y = Y(v);
+      g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#666">${fmt(Math.round(v))}</text>`;
+    }
+    for (let i = 0; i <= 4; i++) {
+      const d = new Date(t0 + (t1 - t0) * i / 4), x = m.l + (W - m.l - m.r) * i / 4;
+      const lab = (t1 - t0) > 200 * 864e5 ? `${String(d.getFullYear()).slice(2)}/${d.getMonth() + 1}` : `${d.getMonth() + 1}/${d.getDate()}`;
+      g += `<text x="${x}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#666">${lab}</text>`;
+    }
+    g += `<line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}" stroke="#bbb"/><line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="#bbb"/>`;
+    g += `<polyline fill="none" stroke="#9e9e9e" stroke-width="1.5" stroke-dasharray="4 3" points="${pts.map(p => X(p.date) + ',' + Y(p.price)).join(' ')}"/>`;
+    pts.forEach(p => {
+      g += `<circle cx="${X(p.date)}" cy="${Y(p.price)}" r="5" fill="${dotColor(p)}" stroke="#fff" stroke-width="1.5"><title>${esc(p.date)} / ${fmt(p.price)} ${esc(t('unit.bt'))} / ${esc(srcLabel(p))}</title></circle>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('chart.aria', { crop: t('crop.' + crop) }))}">${g}</svg>`;
+  };
+
+  function parseCsv(text, mul) {
+    const out = [];
+    text.split(/\r?\n/).forEach(line => {
+      const cells = line.split(/[,;\t]/).map(c => c.trim().replace(/^"|"$/g, ''));
+      let date = null, price = null;
+      for (const c of cells) {
+        if (!date) { const m = c.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?/); if (m) { date = `${m[1]}-${m[2]}-${m[3] || '01'}`; continue; } }
+        if (date && price === null && c !== '') { const n = Number(c.replace(/,/g, '')); if (isFinite(n) && n > 0) price = n * mul; }
+      }
+      if (date && price) out.push({ date, price: Math.round(price) });
+    });
+    return out;
+  }
+
+  // ---- グラフ＋入力カード ----
+  APT.mountChartCard = (root, role, opts) => {
+    opts = opts || {};
+    root.innerHTML = `
+      <h2 data-i18n="chart.title"></h2>
+      <p class="note" data-i18n="chart.note"></p>
+      <div class="fg"><label for="cc-crop" data-i18n="chart.crop"></label><select id="cc-crop"></select></div>
+      <div class="range-info" id="cc-range"></div>
+      <div class="legend">
+        <span><i style="background:#2e7d32"></i><span data-i18n="leg.farmer"></span></span>
+        <span><i style="background:#0288d1"></i><span data-i18n="leg.retailer"></span></span>
+        <span><i style="background:#ef6c00"></i><span data-i18n="leg.ref"></span></span>
+        <span><i style="background:#6a1b9a"></i><span data-i18n="leg.deal"></span></span>
+        <span><i style="background:#c8e6c9;border-radius:2px"></i><span data-i18n="leg.band"></span></span>
+      </div>
+      <div class="chart-wrap" id="cc-chart"></div>
+      <h3 data-i18n="chart.add"></h3>
+      <div class="row">
+        <div class="fg"><label for="cc-date" data-i18n="f.date"></label><input type="date" id="cc-date"></div>
+        <div class="fg"><label for="cc-price" data-i18n="f.price"></label><input type="number" id="cc-price" min="1" step="50"></div>
+        <div class="fg"><button class="btn" id="cc-add" type="button" data-i18n="f.add"></button></div>
+      </div>
+      <div class="hint" id="cc-hint"></div>
+      <details class="imp">
+        <summary data-i18n="imp.title"></summary>
+        <p class="note" data-i18n="imp.note"></p>
+        <div class="row">
+          <div class="fg"><label for="cc-unit" data-i18n="imp.unit"></label>
+            <select id="cc-unit"><option value="1" data-i18n="imp.unit.t"></option><option value="1000" data-i18n="imp.unit.kg"></option></select></div>
+          <div class="fg"><label for="cc-file" data-i18n="imp.btn"></label><input type="file" id="cc-file" accept=".csv,text/csv,text/plain"></div>
+        </div>
+      </details>
+      <div class="tbl-scroll"><table><thead><tr>
+        <th data-i18n="tbl.date"></th><th data-i18n="tbl.price"></th><th data-i18n="tbl.src"></th><th></th></tr></thead>
+        <tbody id="cc-body"></tbody></table></div>`;
+    const $ = s => root.querySelector(s);
+    $('#cc-date').value = today();
+    const sel = $('#cc-crop');
+    sel.innerHTML = Object.keys(CROPS).map(id => `<option value="${id}"></option>`).join('');
+    sel.value = 'hommali';
+    const hint = (cls, msg) => { const h = $('#cc-hint'); h.className = 'hint ' + cls; h.textContent = msg; };
+
+    function render() {
+      APT.applyI18n(root);
+      Array.from(sel.options).forEach(o => { o.textContent = t('crop.' + o.value); });
+      const crop = sel.value, [lo, hi] = CROPS[crop].range;
+      const pts = APT.state.prices.filter(p => p.crop === crop);
+      const sorted = pts.slice().sort((a, b) => a.date.localeCompare(b.date));
+      const latest = sorted[sorted.length - 1];
+      $('#cc-range').innerHTML = `<span>${esc(t('chart.range'))}: <b>${fmt(lo)} – ${fmt(hi)} ${esc(t('unit.bt'))}</b></span>` +
+        (latest ? `<span>${esc(t('chart.latest'))}: <b>${fmt(latest.price)} ${esc(t('unit.bt'))}</b> (${esc(latest.date)})</span>` : '');
+      APT.drawChart($('#cc-chart'), pts, crop);
+      const mine = role;
+      $('#cc-body').innerHTML = sorted.length ? sorted.slice().reverse().map(p =>
+        `<tr><td>${esc(p.date)}</td><td>${fmt(p.price)}</td><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(srcLabel(p))}</a>` : esc(srcLabel(p))}</td>
+         <td>${(p.source === mine || p.source === 'ref' && p.note === 'CSV') ? `<button class="btn-sm" data-del="${esc(p.id)}" type="button">${esc(t('btn.del'))}</button>` : ''}</td></tr>`).join('')
+        : `<tr><td colspan="4" class="empty">${esc(t('tbl.none'))}</td></tr>`;
+      $('#cc-body').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        APT.state.prices = APT.state.prices.filter(p => p.id !== b.dataset.del); APT.changed();
+      }));
+    }
+
+    sel.addEventListener('change', () => { render(); opts.onCrop && opts.onCrop(sel.value); });
+    $('#cc-add').addEventListener('click', () => {
+      const crop = sel.value, date = $('#cc-date').value, price = Math.round(Number($('#cc-price').value));
+      if (!date) return hint('ng', t('err.date'));
+      if (!(price > 0)) return hint('ng', t('err.price'));
+      const doAdd = () => {
+        APT.state.prices.push({ id: uid(), crop, date, price, source: role });
+        $('#cc-price').value = '';
+        APT.changed();
+        hint('ok', t('ok.added', { date, price: fmt(price) }));
+      };
+      if (APT.state.prices.some(p => p.crop === crop && p.date === date && p.source === role)) APT.ask(t('dup.confirm')).then(ok => { if (ok) doAdd(); });
+      else doAdd();
+    });
+    $('#cc-price').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) $('#cc-add').click(); });
+    $('#cc-file').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const rows = parseCsv(String(rd.result), Number($('#cc-unit').value) || 1);
+        if (!rows.length) { hint('ng', t('imp.none')); }
+        else {
+          rows.forEach(x => APT.state.prices.push({ id: uid(), crop: sel.value, date: x.date, price: x.price, source: 'ref', note: 'CSV' }));
+          APT.changed(); hint('ok', t('imp.done', { n: rows.length }));
+        }
+        e.target.value = '';
+      };
+      rd.readAsText(f);
+    });
+    APT.subscribe(render);
+    render();
+    return { getCrop: () => sel.value, setCrop: id => { if (CROPS[id]) { sel.value = id; render(); } } };
+  };
+
+  // ---- データ出典カード (OAE) ----
+  APT.mountRefCard = root => {
+    function render() {
+      const cs = ['hommali', 'whitepaddy', 'cassava', 'maize'];
+      const rows = OAE.weeks.slice().reverse().map(w =>
+        `<tr><td>${esc(w[0].slice(5))} – ${esc(w[1].slice(5))}</td>${[3, 4, 5, 6].map(i => `<td>${fmt(w[i])}</td>`).join('')}<td><a href="${OAE_BASE + w[2]}" target="_blank" rel="noopener noreferrer">PDF</a></td></tr>`).join('');
+      root.innerHTML = `<h2>${esc(t('oae.title'))}</h2><p class="note">${esc(t('oae.note'))}</p>
+        <div class="tbl-scroll" style="max-height:none"><table class="ref-table"><thead><tr><th style="white-space:normal">${esc(t('oae.week'))}</th>
+        ${cs.map(c => `<th style="white-space:normal">${esc(t('oae.h.' + c))}</th>`).join('')}<th style="white-space:normal">${esc(t('oae.link'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="links"><a href="${OAE.site}" target="_blank" rel="noopener noreferrer">OAE (oae.go.th)</a></div>
+        <p class="note" style="margin-top:.6rem">${esc(t('oae.disclaimer'))}</p>`;
+    }
+    APT.subscribe(render);
+    render();
+  };
+
+    // alert/confirm はプレビュー環境（sandbox）で無効になるため、画面内の表示に置き換える
+  APT.say = msg => {
+    let el = document.getElementById('aptToast');
+    if (!el) { el = document.createElement('div'); el.id = 'aptToast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = msg; el.className = 'show';
+    clearTimeout(APT._tt); APT._tt = setTimeout(() => { el.className = ''; }, 4500);
+  };
+  APT.ask = msg => new Promise(res => {
+    const ov = document.createElement('div'); ov.className = 'apt-modal';
+    ov.innerHTML = '<div class="apt-dlg" role="dialog" aria-modal="true"><p></p><div class="apt-dlg-btn"><button type="button" class="btn-line" data-r="0"></button><button type="button" class="btn-ok" data-r="1"></button></div></div>';
+    ov.querySelector('p').textContent = msg;
+    const [bn, by] = ov.querySelectorAll('button'); bn.textContent = t('act.cancel'); by.textContent = 'OK';
+    const done = v => { ov.remove(); res(v); };
+    ov.addEventListener('click', e => { const b = e.target.closest('button'); if (b) done(b.dataset.r === '1'); else if (e.target === ov) done(false); });
+    document.body.appendChild(ov); by.focus();
+  });
+  // ================= アカウント・取引（申し込み→承諾→成立）・出品の変更 =================
+  APT.ACCOUNTS = {
+    '1': { id: 'somchai', role: 'farmer', province: 'chiangmai' }, '2': { id: 'bkk', role: 'market' },
+    '3': { id: 'chaophraya', role: 'market' }, '4': { id: 'isan', role: 'market' },
+    '5': { id: 'boonmee', role: 'farmer', province: 'surin' }, '6': { id: 'malee', role: 'farmer', province: 'ubon' },
+    '7': { id: 'prasert', role: 'farmer', province: 'buriram' }, '8': { id: 'kanya', role: 'farmer', province: 'roiet' },
+    '9': { id: 'wichai', role: 'farmer', province: 'nakhonsawan' }, '10': { id: 'somsri', role: 'farmer', province: 'sakaeo' },
+    '11': { id: 'anan', role: 'farmer', province: 'phitsanulok' }, '12': { id: 'panupong', role: 'farmer', province: 'korat' }
+  };
+  APT.me = null;                       // ログイン中のアカウント {id, role, province}
+  APT.ui = { thread: null, listing: null };
+  const round1 = n => Math.round(Number(n) * 10) / 10;
+  const nm = id => t('n.' + id);
+  const findL = id => APT.state.listings.find(l => l.id === id);
+  const findD = id => APT.state.deals.find(d => d.id === id);
+  const openL = l => !!l && !l.closed && l.volume > 0;
+  APT.isOpen = openL;
+  APT.findL = findL;
+
+  // チャットは「農家|小売業者」ごとのスレッド
+  function chat(f, r) { const k = f + '|' + r; return (APT.state.chats[k] = APT.state.chats[k] || []); }
+  APT.chat = chat;
+  function pushSys(f, r, key, vars) { chat(f, r).push({ from: 'sys', key, vars: vars || {}, time: Date.now() }); }
+  function pushCard(d, event) {
+    chat(d.farmer, d.retailer).push({ from: 'sys', kind: 'deal', dealId: d.id, rev: d.rounds || 0, event, by: d.by, crop: d.crop, vol: d.volume, price: d.price, time: Date.now() });
+  }
+  const retailersOf = f => Object.keys(APT.state.chats).filter(k => k.startsWith(f + '|')).map(k => k.slice(f.length + 1));
+  APT.pendCount = (f, r) => APT.state.deals.filter(d => d.farmer === f && d.retailer === r && d.status === 'pending').length;
+  APT.threadsOf = f => {
+    const s = new Set(retailersOf(f));
+    APT.state.deals.forEach(d => { if (d.farmer === f) s.add(d.retailer); });
+    return Array.from(s).sort((a, b) => APT.pendCount(f, b) - APT.pendCount(f, a) || a.localeCompare(b));
+  };
+  function fixVars(v) {
+    const o = Object.assign({}, v || {});
+    if (o.crop) o.crop = t('crop.' + o.crop);
+    ['price', 'old', 'new', 'vol', 'total'].forEach(k => { if (typeof o[k] === 'number') o[k] = fmt(o[k]); });
+    return o;
+  }
+  const stBadge = s => `<span class="badge st-${s}">${esc(t('st.' + s))}</span>`;
+  const money = d => fmt(Math.round(d.price * d.volume));
+
+  // チャット内の「取引カード」（詳細＋承諾／辞退ボタン）
+  function dealCardHtml(m, who) {
+    const d = findD(m.dealId);
+    let foot = '';
+    if (!d) foot = stBadge('withdrawn');
+    else if (d.status === 'pending' && d.rounds === m.rev) {
+      foot = d.by !== who
+        ? `<button class="btn-ok" data-dact="accept" data-id="${esc(d.id)}" type="button">${esc(t('act.accept'))}</button> <button class="btn-ng" data-dact="decline" data-id="${esc(d.id)}" type="button">${esc(t('act.decline'))}</button>`
+        : `<span class="note">${esc(t('pend.waitother'))}</span> <button class="btn-ng" data-dact="withdraw" data-id="${esc(d.id)}" type="button">${esc(t('act.withdraw'))}</button>`;
+    } else if (d.status === 'pending') foot = `<span class="badge st-withdrawn">${esc(t('card.stale'))}</span>`;
+    else foot = stBadge(d.status) + (d.auto ? ` <small>${esc(t('hist.auto'))}</small>` : '');
+    return `<div class="deal-card"><div class="dc-h">${esc(t('ev.' + m.event))}</div>
+      <div class="dc-b">${esc(t('crop.' + m.crop))}<br>${fmt(m.vol)} ${esc(t('unit.t'))} × ${fmt(m.price)} ${esc(t('unit.bt'))}<br><strong>${t('deal.total')}: ${fmt(Math.round(m.price * m.vol))} B</strong></div>
+      <div class="dc-by">${esc(t('by.' + m.by))}</div><div class="dc-f">${foot}</div></div>`;
+  }
+  APT.msgHtml = (m, who, meLabel, otherLabel) => {
+    if (m.kind === 'deal') return dealCardHtml(m, who);
+    if (m.from === 'sys') return `<div class="sys-msg">${esc(t(m.key, fixVars(m.vars)))}</div>`;
+    const mine = m.from === who;
+    return `<div class="msg ${mine ? 'msg-right' : 'msg-left'}"><span class="sender-name">${esc(mine ? meLabel : otherLabel)}</span><div class="bubble">${esc(m.key ? t(m.key, fixVars(m.vars)) : m.text)}</div></div>`;
+  };
+
+  const D = APT.deals = {};
+  D.propose = (lid, price, vol, retailer) => {
+    const l = findL(lid); price = Math.round(Number(price)); vol = round1(vol);
+    if (!(price > 0) || !(vol > 0)) return { err: 'e.input' };
+    if (!openL(l)) return { err: 'e.closed' };
+    if (vol > l.volume) return { err: 'e.vol', vars: { left: l.volume } };
+    if (APT.state.deals.some(d => d.listingId === lid && d.retailer === retailer && d.status === 'pending')) return { err: 'e.dup' };
+    const d = { id: uid(), listingId: lid, farmer: l.farmer, retailer, crop: l.crop, price, volume: vol, status: 'pending', by: 'retailer', rounds: 0, created: today(), date: today() };
+    APT.state.deals.push(d);
+    pushCard(d, 'proposed');
+    APT.changed();
+    return { ok: true };
+  };
+  D.respond = (id, action, who) => {
+    const d = findD(id);
+    if (!d || d.status !== 'pending') return { err: 'e.state' };
+    const sv = { crop: d.crop, vol: d.volume, price: d.price };
+    if (action === 'withdraw') {
+      if (d.by !== who) return { err: 'e.state' };
+      d.status = 'withdrawn'; pushSys(d.farmer, d.retailer, 'sys.withdrawn', sv);
+    } else if (d.by === who) {
+      return { err: 'e.state' };
+    } else if (action === 'decline') {
+      d.status = 'declined'; pushSys(d.farmer, d.retailer, 'sys.declined', sv);
+    } else if (action === 'accept') {
+      const l = findL(d.listingId);
+      if (!l || d.volume > l.volume) return { err: 'e.vol', vars: { left: l ? l.volume : 0 } };
+      l.volume = round1(l.volume - d.volume);
+      d.status = 'agreed'; d.date = today();
+      APT.state.prices.push({ id: uid(), crop: d.crop, date: today(), price: d.price, source: 'deal' });
+      pushSys(d.farmer, d.retailer, 'sys.accepted', sv);
+      if (APT.routeFor) {                       // 取引成立 → 配送ルートを確定し、チャットに通知
+        const rt = APT.routeFor(d), l2 = findL(d.listingId);
+        pushSys(d.farmer, d.retailer, 'sys.route', { from: l2 && l2.province ? t('p.' + l2.province) : '-', to: nm(d.retailer), dist: rt.dist, days: rt.days });
+      }
+      // 同じ出品への他の申し込みは自動で辞退し、各業者のチャットに知らせる
+      APT.state.deals.forEach(o => {
+        if (o.id !== d.id && o.listingId === d.listingId && o.status === 'pending') {
+          o.status = 'declined'; o.auto = true; o.updated = Date.now();
+          pushSys(o.farmer, o.retailer, 'sys.autodecline', { crop: o.crop, vol: o.volume, price: o.price });
+        }
+      });
+    } else return { err: 'e.state' };
+    d.updated = Date.now();
+    APT.changed();
+    return { ok: true };
+  };
+  D.counter = (id, who, price, vol) => {
+    const d = findD(id);
+    if (!d || d.status !== 'pending' || d.by === who) return { err: 'e.state' };
+    price = Math.round(Number(price)); vol = round1(vol);
+    if (!(price > 0) || !(vol > 0)) return { err: 'e.input' };
+    const l = findL(d.listingId);
+    if (!l || vol > l.volume) return { err: 'e.vol', vars: { left: l ? l.volume : 0 } };
+    d.price = price; d.volume = vol; d.by = who; d.rounds = (d.rounds || 0) + 1; d.updated = Date.now();
+    pushCard(d, 'countered');
+    APT.changed();
+    return { ok: true };
+  };
+  D.editListing = (id, price, vol) => {
+    const l = findL(id); price = Math.round(Number(price)); vol = round1(vol);
+    if (!l || !(price > 0) || !(vol > 0)) return { err: 'e.input' };
+    const rs = retailersOf(l.farmer);
+    if (price !== l.price) rs.forEach(r => pushSys(l.farmer, r, 'sys.price', { crop: l.crop, old: l.price, new: price }));
+    if (vol !== l.volume) rs.forEach(r => pushSys(l.farmer, r, 'sys.vol', { crop: l.crop, old: l.volume, new: vol }));
+    l.price = price; l.volume = vol;
+    APT.changed();
+    return { ok: true };
+  };
+  D.setClosed = (id, flag) => {
+    const l = findL(id); if (!l) return { err: 'e.state' };
+    l.closed = !!flag;
+    retailersOf(l.farmer).forEach(r => pushSys(l.farmer, r, flag ? 'sys.closed' : 'sys.reopen', { crop: l.crop }));
+    APT.changed();
+    return { ok: true };
+  };
+  const fail = r => { if (r && r.err) { APT.say(t(r.err, r.vars)); return true; } return false; };
+  APT.fail = fail;
+  // 承諾・辞退・取り下げ（チャットのボタンと申し込み一覧で共通）
+  APT.dealAction = (id, act, who) => {
+    const d = findD(id); if (!d) return;
+    if (act === 'accept') {
+      const k = APT.state.deals.filter(o => o.id !== id && o.listingId === d.listingId && o.status === 'pending').length;
+      APT.ask(t(k ? 'c.accept2' : 'c.accept', { crop: t('crop.' + d.crop), vol: d.volume, price: fmt(d.price), k, name: nm(who === 'farmer' ? d.retailer : d.farmer) }))
+        .then(ok => { if (ok) fail(D.respond(id, act, who)); });
+      return;
+    }
+    fail(D.respond(id, act, who));
+  };
+  function focusChat(role) {
+    const c = document.querySelector(role === 'farmer' ? '#viewFarmer #chatCard' : '#viewMarket #chatCard');
+    if (c && window.innerWidth <= 900) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // 返答待ちの申し込み。農家側は「全体の申し込み状況」を出品ごとに比較表示する
+  APT.mountPending = (el, role) => {
+    let counterId = null;
+    const who = role === 'market' ? 'retailer' : 'farmer';
+    const me = () => APT.me && APT.me.id;
+    el.innerHTML = `<h2 data-i18n="pend.title"></h2><p class="note" id="pdNote"></p><div id="pdList"></div>`;
+    const list = el.querySelector('#pdList'), note = el.querySelector('#pdNote');
+    function row(d) {
+      const waitMe = d.by !== who;
+      const partner = role === 'farmer' ? nm(d.retailer) : nm(d.farmer);
+      const act = waitMe
+        ? `<button class="btn-ok" data-act="accept" data-id="${esc(d.id)}" type="button">${esc(t('act.accept'))}</button>
+           <button class="btn-line" data-act="counter" data-id="${esc(d.id)}" type="button">${esc(t('act.counter'))}</button>
+           <button class="btn-ng" data-act="decline" data-id="${esc(d.id)}" type="button">${esc(t('act.decline'))}</button>`
+        : `<span class="note">${esc(t('pend.waitother'))}</span>
+           <button class="btn-ng" data-act="withdraw" data-id="${esc(d.id)}" type="button">${esc(t('act.withdraw'))}</button>`;
+      const form = counterId === d.id ? `<div class="edit-box">
+          <div class="fg"><label>${esc(t('offer.price'))}</label><input type="number" min="1" step="50" data-cp value="${d.price}"></div>
+          <div class="fg"><label>${esc(t('offer.vol'))}</label><input type="number" min="0.1" step="0.1" data-cv value="${d.volume}"></div>
+          <button class="btn-ok" data-act="counter-send" data-id="${esc(d.id)}" type="button">${esc(t('act.send'))}</button>
+          <button class="btn-line" data-act="counter-cancel" type="button">${esc(t('act.cancel'))}</button></div>` : '';
+      return `<div class="pend-item ${waitMe ? 'wait-me' : ''}" data-did="${esc(d.id)}">
+        <div class="pend-head"><div><strong>${esc(partner)}</strong>${d.top ? ` <span class="badge b-best">${esc(t('pend.top'))}</span>` : ''}
+          ${role === 'market' ? ' ・ ' + esc(t('crop.' + d.crop)) : ''}<br>
+          ${fmt(d.volume)} ${esc(t('unit.t'))} × ${fmt(d.price)} ${esc(t('unit.bt'))} = <strong>${money(d)} B</strong><br>
+          <small>${esc(t('by.' + d.by))}${d.rounds ? ' ・ ' + esc(t('pend.rounds', { n: d.rounds })) : ''} ・ ${esc(d.created)}</small></div>
+          <div>${waitMe ? `<span class="badge st-pending">${esc(t('pend.waitme'))}</span>` : ''}</div></div>
+        <div class="pend-act"><button class="btn-line" data-act="chat" data-id="${esc(d.id)}" type="button">${esc(t('act.chat'))}</button> ${act}</div>${form}</div>`;
+    }
+    function render() {
+      if (!APT.me || APT.me.role !== role) return;
+      APT.applyI18n(el);
+      const items = APT.state.deals.filter(d => d.status === 'pending' && (role === 'farmer' ? d.farmer === me() : d.retailer === me()));
+      if (counterId && !items.some(d => d.id === counterId)) counterId = null;
+      if (!items.length) { note.textContent = ''; list.innerHTML = `<div class="empty">${esc(t('pend.none'))}</div>`; return; }
+      if (role === 'market') {
+        note.textContent = t('pend.mine');
+        list.innerHTML = items.slice().reverse().map(row).join(''); return;
+      }
+      const shops = new Set(items.map(d => d.retailer));
+      note.textContent = t('pend.summary', { n: items.length, m: shops.size });
+      const groups = {};
+      items.forEach(d => { (groups[d.listingId] = groups[d.listingId] || []).push(d); });
+      list.innerHTML = Object.keys(groups).map(lid => {
+        const l = findL(lid), g = groups[lid].slice().sort((a, b) => b.price - a.price || b.volume - a.volume);
+        if (g.length > 1) g[0].top = true; else g[0].top = false;
+        g.slice(1).forEach(x => { x.top = false; });
+        return `<div class="pend-group"><div class="pend-gh">${esc(t('pend.group', { crop: l ? t('crop.' + l.crop) : '', price: l ? fmt(l.price) : '-', left: l ? l.volume : 0, k: g.length }))}</div>${g.map(row).join('')}</div>`;
+      }).join('');
+    }
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const id = b.dataset.id, d = findD(id), a = b.dataset.act;
+      if (a === 'counter') { counterId = id; render(); return; }
+      if (a === 'counter-cancel') { counterId = null; render(); return; }
+      if (a === 'counter-send') {
+        const box = b.closest('.edit-box');
+        if (!fail(D.counter(id, who, box.querySelector('[data-cp]').value, box.querySelector('[data-cv]').value))) counterId = null;
+        return;
+      }
+      if (!d) return;
+      if (a === 'chat') {
+        if (role === 'farmer') APT.ui.thread = d.retailer; else APT.ui.listing = d.listingId;
+        APT.emit(); focusChat(role); return;
+      }
+      APT.dealAction(id, a, who);
+    });
+    APT.subscribe(render);
+    render();
+  };
+
+  // 合意履歴（成立・返答待ち・辞退・取り下げをすべて残す）
+  APT.mountDealHistory = (el, role) => {
+    let filter = 'all';
+    const me = () => APT.me && APT.me.id;
+    el.innerHTML = `<h2 data-i18n="hist.title"></h2>
+      <div class="fg" style="max-width:240px"><label data-i18n="hist.filter"></label><select id="hsF"></select></div>
+      <div class="hist-sum" id="hsSum"></div>
+      <div class="tbl-scroll" style="max-height:none"><table>
+        <thead><tr><th data-i18n="deal.partner"></th><th data-i18n="deal.crop"></th><th data-i18n="deal.price"></th><th data-i18n="deal.vol"></th><th data-i18n="deal.total"></th><th data-i18n="deal.status"></th><th data-i18n="deal.date"></th></tr></thead>
+        <tbody id="hsBody"></tbody></table></div>`;
+    const sel = el.querySelector('#hsF'), FS = ['all', 'agreed', 'pending', 'closed'];
+    sel.innerHTML = FS.map(f => `<option value="${f}"></option>`).join('');
+    sel.addEventListener('change', () => { filter = sel.value; render(); });
+    function render() {
+      if (!APT.me || APT.me.role !== role) return;
+      APT.applyI18n(el);
+      Array.from(sel.options).forEach(o => { o.textContent = t('hist.f.' + o.value); });
+      sel.value = filter;
+      const all = APT.state.deals.filter(d => (role === 'farmer' ? d.farmer === me() : d.retailer === me())), ag = all.filter(d => d.status === 'agreed');
+      const vol = round1(ag.reduce((s, d) => s + d.volume, 0)), amt = ag.reduce((s, d) => s + Math.round(d.price * d.volume), 0);
+      el.querySelector('#hsSum').textContent = t('hist.sum', { n: ag.length, vol: fmt(vol), amt: fmt(amt) });
+      const rows = all.filter(d => filter === 'all' || (filter === 'closed' ? (d.status === 'declined' || d.status === 'withdrawn') : d.status === filter)).slice().reverse();
+      el.querySelector('#hsBody').innerHTML = rows.length ? rows.map(d => `<tr>
+        <td><strong>${esc(role === 'farmer' ? nm(d.retailer) : nm(d.farmer))}</strong></td><td>${esc(t('crop.' + d.crop))}</td>
+        <td>${fmt(d.price)}</td><td>${d.volume}</td><td>${money(d)}</td>
+        <td>${stBadge(d.status)}${d.auto ? `<br><small>${esc(t('hist.auto'))}</small>` : ''}${d.rounds ? `<br><small>${esc(t('pend.rounds', { n: d.rounds }))}</small>` : ''}</td><td>${esc(d.date)}</td></tr>`).join('')
+        : `<tr><td colspan="7" class="empty">${esc(t('deal.none'))}</td></tr>`;
+    }
+    APT.subscribe(render);
+    render();
+  };
+
+window.APT = APT;
+})();
+
+
+</script>
+<script>
+(function () {
+const { t, esc, fmt, CROPS } = APT;
+const root = document.getElementById('viewFarmer');
+const $ = id => root.querySelector('#' + id);
+const me = () => APT.me.id;
+const active = () => APT.me && APT.me.role === 'farmer';
+let card, editingId = null;
+
+function mid(crop) { const [lo, hi] = CROPS[crop].range; return Math.round((lo + hi) / 2 / 50) * 50; }
+
+function init() {
+  card = APT.mountChartCard($('chartCard'), 'farmer', {
+    onCrop: id => { $('lCrop').value = id; $('lPrice').value = mid(id); checkListPrice(); }
+  });
+  APT.mountPending($('pendCard'), 'farmer');
+  APT.mountRefCard($('refCard'));
+  APT.mountDealHistory($('histCard'), 'farmer');
+  $('lCrop').innerHTML = Object.keys(CROPS).map(id => `<option value="${id}"></option>`).join('');
+  $('lCrop').value = 'hommali';
+  $('lPrice').value = mid('hommali');
+  $('lCrop').addEventListener('change', () => { card.setCrop($('lCrop').value); $('lPrice').value = mid($('lCrop').value); checkListPrice(); });
+  $('lPrice').addEventListener('input', checkListPrice);
+  $('btnList').addEventListener('click', addListing);
+  $('btnSend').addEventListener('click', sendMsg);
+  $('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) sendMsg(); });
+  $('thSel').addEventListener('change', () => { APT.ui.thread = $('thSel').value; renderChat(); });
+  $('chatBox').addEventListener('click', e => { const b = e.target.closest('[data-dact]'); if (b) APT.dealAction(b.dataset.id, b.dataset.dact, 'farmer'); });
+  $('listLog').addEventListener('click', onLogClick);
+  APT.subscribe(renderAll);
+  APT.applyI18n(document);
+}
+
+function renderAll() {
+  if (!active()) return;
+  Array.from($('lCrop').options).forEach(o => { o.textContent = t('crop.' + o.value); });
+  renderListings(); renderChat(); checkListPrice();
+}
+
+function checkListPrice() {
+  const crop = $('lCrop').value, [lo, hi] = CROPS[crop].range, v = Number($('lPrice').value), h = $('lHint');
+  const vars = { lo: fmt(lo), hi: fmt(hi) };
+  if (!(v > 0)) { h.className = 'hint'; h.textContent = ''; }
+  else if (v < lo) { h.className = 'hint ng'; h.textContent = t('hint.low', vars); }
+  else if (v > hi) { h.className = 'hint ng'; h.textContent = t('hint.high', vars); }
+  else { h.className = 'hint ok'; h.textContent = t('hint.ok'); }
+}
+
+function addListing() {
+  const crop = $('lCrop').value, price = Math.round(Number($('lPrice').value)), volume = Number($('lVol').value);
+  if (!(price > 0) || !(volume > 0)) { APT.say(t('list.err')); return; }
+  APT.state.listings.unshift({ id: APT.uid(), farmer: me(), province: APT.me.province, crop, price, volume: Math.round(volume * 10) / 10, date: APT.today(), closed: false });
+  APT.changed();
+}
+
+function renderListings() {
+  const mine = APT.state.listings.filter(l => l.farmer === me());
+  const deals = APT.state.deals;
+  $('listLog').innerHTML = mine.length ? mine.map(l => {
+    const agreed = Math.round(deals.filter(d => d.listingId === l.id && d.status === 'agreed').reduce((s, d) => s + d.volume, 0) * 10) / 10;
+    const pend = deals.filter(d => d.listingId === l.id && d.status === 'pending').length;
+    const state = l.closed ? ['b-high', 'log.closed'] : l.volume <= 0 ? ['b-high', 'log.sold'] : ['b-ok', 'log.open'];
+    const sub = [t('log.left', { vol: l.volume })];
+    if (agreed) sub.push(t('log.agreed', { vol: agreed }));
+    if (pend) sub.push(t('log.pend', { n: pend }));
+    const edit = editingId === l.id ? `<div class="edit-box">
+        <div class="fg"><label>${esc(t('f.price'))}</label><input type="number" min="1" step="50" data-ep value="${l.price}"></div>
+        <div class="fg"><label>${esc(t('log.leftlabel'))}</label><input type="number" min="0.1" step="0.1" data-ev value="${l.volume}"></div>
+        <button class="btn-ok" data-a="save" data-id="${esc(l.id)}" type="button">${esc(t('log.save'))}</button>
+        <button class="btn-line" data-a="cancel" type="button">${esc(t('act.cancel'))}</button></div>` : '';
+    return `<div class="log-wrap">
+      <div class="log-item">
+        <div><strong>${esc(t('crop.' + l.crop))}</strong><br>${esc(t('log.unit', { price: fmt(l.price), vol: l.volume }))} <span style="color:#888">(${esc(l.date)})</span><br><span class="li-sub">${esc(sub.join(' ・ '))}</span></div>
+        <span class="badge ${state[0]}">${esc(t(state[1]))}</span>
+      </div>
+      <div class="log-act">
+        <button class="btn-line" data-a="edit" data-id="${esc(l.id)}" type="button">${esc(t('log.edit'))}</button>
+        <button class="btn-line" data-a="${l.closed ? 'reopen' : 'stop'}" data-id="${esc(l.id)}" type="button">${esc(t(l.closed ? 'log.reopen' : 'log.stop'))}</button>
+      </div>${edit}</div>`;
+  }).join('') : `<div class="empty">${esc(t('log.empty'))}</div>`;
+}
+
+function onLogClick(e) {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'edit') { editingId = id; renderListings(); return; }
+  if (a === 'cancel') { editingId = null; renderListings(); return; }
+  if (a === 'stop' || a === 'reopen') { APT.deals.setClosed(id, a === 'stop'); return; }
+  if (a === 'save') {
+    const box = b.closest('.edit-box'), price = Number(box.querySelector('[data-ep]').value), vol = Number(box.querySelector('[data-ev]').value);
+    const l = APT.state.listings.find(x => x.id === id);
+    const doSave = () => { if (!APT.fail(APT.deals.editListing(id, price, vol))) editingId = null; };
+    if (l && price > 0) {
+      const [lo, hi] = CROPS[l.crop].range;
+      if ((price < lo || price > hi) && price !== l.price) { APT.ask(t('edit.range', { lo: fmt(lo), hi: fmt(hi) })).then(ok => { if (ok) doSave(); }); return; }
+    }
+    doSave();
+  }
+}
+
+function renderChat() {
+  const th = APT.threadsOf(me());
+  if (!th.includes(APT.ui.thread)) APT.ui.thread = th[0] || null;
+  const sel = $('thSel');
+  sel.innerHTML = th.map(r => { const n = APT.pendCount(me(), r); return `<option value="${esc(r)}">${esc(t('n.' + r) + (n ? ' (' + t('th.n', { n }) + ')' : ''))}</option>`; }).join('');
+  sel.disabled = !th.length;
+  if (APT.ui.thread) sel.value = APT.ui.thread;
+  const box = $('chatBox'), on = !!APT.ui.thread;
+  $('chatInput').disabled = !on; $('btnSend').disabled = !on;
+  if (!on) { $('chatHeader').textContent = t('th.none'); box.innerHTML = `<div class="empty">${esc(t('th.none'))}</div>`; return; }
+  $('chatHeader').textContent = '🏪 ' + t('n.' + APT.ui.thread);
+  const msgs = APT.chat(me(), APT.ui.thread);
+  box.innerHTML = msgs.length ? msgs.map(m => APT.msgHtml(m, 'farmer', t('chat.me'), t('n.' + APT.ui.thread))).join('') : `<div class="empty">${esc(t('chat.none'))}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+function sendMsg() {
+  const text = $('chatInput').value.trim(); if (!text || !APT.ui.thread) return;
+  APT.chat(me(), APT.ui.thread).push({ from: 'farmer', text, time: Date.now() });
+  $('chatInput').value = '';
+  APT.changed();
+}
+init();
+})();
+</script>
+<script>
+(function () {
+const { t, esc, fmt, CROPS } = APT;
+const root = document.getElementById('viewMarket');
+const $ = id => root.querySelector('#' + id);
+const me = () => APT.me.id;
+const active = () => APT.me && APT.me.role === 'market';
+const CROP_IDS = Object.keys(CROPS);
+let showAll = false, lastOfferFor = null, inited = false;
+const open = () => APT.state.listings.filter(APT.isOpen);
+const current = () => { const l = APT.findL(APT.ui.listing); return APT.isOpen(l) ? l : null; };
+const byPrice = (a, b) => a.price - b.price || b.volume - a.volume;
+const needVol = () => Math.max(0, Number($('needVol').value) || 0);
+
+function init() {
+  $('selCrop').innerHTML = CROP_IDS.map(c => `<option value="${c}"></option>`).join('');
+  $('allCrop').innerHTML = ['all'].concat(CROP_IDS).map(c => `<option value="${c}"></option>`).join('');
+  $('selCrop').value = CROP_IDS[0];
+  $('selCrop').addEventListener('change', renderPick);
+  $('needVol').addEventListener('input', renderPick);
+  $('allCrop').addEventListener('change', renderAllList);
+  $('btnAll').addEventListener('click', () => { showAll = !showAll; renderAllList(); });
+  root.addEventListener('click', e => { const b = e.target.closest('[data-sel]'); if (b) choose(b.dataset.sel); });
+  $('btnSend').addEventListener('click', sendMsg);
+  $('btnAgree').addEventListener('click', propose);
+  $('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) sendMsg(); });
+  $('chatBox').addEventListener('click', e => { const b = e.target.closest('[data-dact]'); if (b) APT.dealAction(b.dataset.id, b.dataset.dact, 'retailer'); });
+  APT.mountPending($('pendCard'), 'market');
+  APT.mountDealHistory($('histCard'), 'market');
+  APT.subscribe(renderAll);
+  APT.applyI18n(document);
+}
+
+function renderAll() {
+  if (!active()) return;
+  Array.from($('selCrop').options).forEach(o => { o.textContent = t('crop.' + o.value); });
+  Array.from($('allCrop').options).forEach(o => { o.textContent = o.value === 'all' ? t('mkt.all.every') : t('crop.' + o.value); });
+  const l = current();
+  if (l && !inited) { $('selCrop').value = l.crop; }
+  inited = true;
+  renderPick(); renderAllList(); renderChat();
+}
+
+function choose(id) {
+  APT.ui.listing = id;
+  const l = current();
+  if (l) $('selCrop').value = l.crop;
+  renderAll();
+  if (window.innerWidth <= 900) $('chatCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else $('chatInput').focus();
+}
+
+function priceBadge(l) {
+  const [lo, hi] = CROPS[l.crop].range;
+  if (l.price > hi) return `<span class="badge b-high">${esc(t('badge.high'))}</span>`;
+  if (l.price < lo) return `<span class="badge b-low">${esc(t('badge.low'))}</span>`;
+  return `<span class="badge b-ok">${esc(t('badge.ok'))}</span>`;
+}
+
+function updateAllBtn() {
+  $('btnAll').textContent = showAll ? t('mkt.all.hide') : t('mkt.all.show', { n: open().length });
+  $('btnAll').setAttribute('aria-expanded', String(showAll));
+}
+
+function renderPick() {
+  const crop = $('selCrop').value, need = needVol();
+  const pool = open().filter(l => l.crop === crop && l.volume >= need).sort(byPrice);
+  const recs = pool.slice(0, 3), min = pool.length ? pool[0].price : 0;
+  $('recs').innerHTML = recs.length ? recs.map((l, i) => {
+    const best = l.price === min, diff = l.price - min;
+    return `<div class="rec ${best ? 'best' : ''} ${l.id === APT.ui.listing ? 'active' : ''}">
+      <div class="rank">${i + 1}</div>
+      <div>
+        <h3>${esc(t('n.' + l.farmer))} ${best ? `<span class="badge b-best">${esc(t('mkt.best'))}</span>` : ''} ${priceBadge(l)}</h3>
+        <p>${esc(t('p.' + l.province))} ・ ${l.volume} ${esc(t('unit.t'))}${diff > 0 ? ' ・ ' + esc(t('mkt.diff', { d: fmt(diff) })) : ''}</p>
+      </div>
+      <div class="rec-side">
+        <div class="rec-price">${fmt(l.price)} ${esc(t('unit.bt'))}</div>
+        <button class="btn" data-sel="${esc(l.id)}" type="button">${esc(t('mkt.act'))}</button>
+      </div></div>`;
+  }).join('') : `<div class="empty">${esc(t('mkt.rec.none'))}</div>`;
+  updateAllBtn();
+}
+
+function renderAllList() {
+  $('allWrap').hidden = !showAll;
+  updateAllBtn();
+  if (!showAll) return;
+  const f = $('allCrop').value, all = open(), mins = {};
+  all.forEach(l => { if (!(l.crop in mins) || l.price < mins[l.crop]) mins[l.crop] = l.price; });
+  const rows = all.filter(l => f === 'all' || l.crop === f)
+    .sort((a, b) => CROP_IDS.indexOf(a.crop) - CROP_IDS.indexOf(b.crop) || byPrice(a, b));
+  $('allBody').innerHTML = rows.length ? rows.map(l => {
+    const d = l.price - mins[l.crop];
+    return `<tr class="${l.id === APT.ui.listing ? 'row-active' : ''}">
+      <td>${esc(t('crop.' + l.crop))}</td>
+      <td><strong>${esc(t('n.' + l.farmer))}</strong><br><small>${esc(t('p.' + l.province))}</small></td>
+      <td>${fmt(l.price)}</td><td>${l.volume}</td>
+      <td>${d === 0 ? `<span class="badge b-best">${esc(t('mkt.best'))}</span>` : '+' + fmt(d)}</td>
+      <td><button class="btn btn-xs" data-sel="${esc(l.id)}" type="button">${esc(t('mkt.act'))}</button></td></tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty">${esc(t('mkt.nolist'))}</td></tr>`;
+}
+
+function renderChat() {
+  const l = current(), box = $('chatBox'), on = !!l;
+  ['chatInput', 'btnSend', 'btnAgree', 'offPrice', 'offVol'].forEach(id => { $(id).disabled = !on; });
+  if (!l) {
+    lastOfferFor = null; $('offPrice').value = ''; $('offVol').value = ''; $('offHint').textContent = '';
+    $('chatHeader').textContent = t('dm.pick');
+    box.innerHTML = `<div class="empty">${esc(t('dm.pickbody'))}</div>`; return;
+  }
+  if (lastOfferFor !== l.id) {           // 出品者を選び直したときだけ初期値を入れる
+    lastOfferFor = l.id; $('offPrice').value = l.price; $('offVol').value = Math.min(l.volume, needVol() || l.volume);
+  }
+  $('offHint').textContent = t('offer.left', { left: l.volume });
+  $('chatHeader').textContent = t('dm.header', { name: t('n.' + l.farmer), crop: t('crop.' + l.crop) });
+  const msgs = APT.chat(l.farmer, me());
+  box.innerHTML = msgs.length ? msgs.map(m => APT.msgHtml(m, 'retailer', t('dm.me'), t('n.' + l.farmer))).join('') : `<div class="empty">${esc(t('dm.first'))}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+function sendMsg() {
+  const l = current(); if (!l) return;
+  const text = $('chatInput').value.trim(); if (!text) return;
+  APT.chat(l.farmer, me()).push({ from: 'retailer', text, time: Date.now() });
+  $('chatInput').value = '';
+  APT.changed();
+}
+function propose() {
+  const l = current(); if (!l) return;
+  const price = Number($('offPrice').value), vol = Number($('offVol').value);
+  if (!(price > 0) || !(vol > 0)) { APT.say(t('e.input')); return; }
+  APT.ask(t('c.propose', { name: t('n.' + l.farmer), crop: t('crop.' + l.crop), vol, price: fmt(price) })).then(ok => { if (ok && !APT.fail(APT.deals.propose(l.id, price, vol, me()))) APT.say(t('offer.sent')); });
+}
+init();
+})();
+</script>
+<script>
+
+/* 統計ビュー（過去の生産量・価格）と配送ルート表示 */
+(function () {
+  const { t, esc, fmt, OAE, FAO_PROD, GEO } = APT;
+  const $ = id => document.getElementById(id);
+  const OAE_COL = { hommali: 3, whitepaddy: 4, cassava: 5, maize: 6 };
+  let maps = [];
+
+  /* ---- 過去の農産物統計（FAOSTAT 生産量 + OAE 週次価格） ---- */
+  APT.renderStats = () => {
+    const card = $('statsCard'); if (!card || $('pgStats').hidden) return;
+    const prev = card.querySelector('#stCrop'), cv = prev ? prev.value : 'rice';
+    card.innerHTML = `<h2>${esc(t('stats.title'))}</h2>
+      <p class="note">${esc(t('stats.note'))}</p>
+      <div class="fg" style="max-width:280px"><label for="stCrop">${esc(t('chart.crop'))}</label>
+        <select id="stCrop"><option value="rice"></option><option value="hommali"></option><option value="whitepaddy"></option><option value="cassava"></option><option value="maize"></option></select></div>
+      <h3>${esc(t('stats.prod'))}</h3>
+      <div class="chart-wrap" id="stProd"></div>
+      <p class="src-note">${esc(t('stats.src.fao'))}</p>
+      <h3>${esc(t('stats.price'))}</h3>
+      <div class="chart-wrap" id="stPrice"></div>
+      <p class="src-note">${esc(t('stats.src.oae'))}</p>
+      <div class="tbl-scroll" style="max-height:300px"><table><thead><tr><th>${esc(t('stats.year'))}</th><th>${esc(t('stats.prod.tbl'))}</th></tr></thead><tbody id="stBody"></tbody></table></div>`;
+    const sel = card.querySelector('#stCrop');
+    sel.value = ['rice','hommali','whitepaddy','cassava','maize'].includes(cv) ? cv : 'rice';
+    Array.from(sel.options).forEach(o => { o.textContent = t('crop.' + o.value); });
+    sel.addEventListener('change', APT.renderStats);
+    const famCrop = { hommali: 'rice', whitepaddy: 'rice' };
+    const faoKey = famCrop[sel.value] || sel.value;
+    const prod = Object.keys(FAO_PROD[faoKey]).map(y => ({ k: y, v: FAO_PROD[faoKey][y] }));
+    const mFmt = v => v >= 1e6 ? (Math.round(v / 1e5) / 10) + 'M' : fmt(Math.round(v));
+    card.querySelector('#stProd').innerHTML = bars(prod, '#2e7d32', t('unit.t'), mFmt);
+    card.querySelector('#stBody').innerHTML = prod.slice().reverse().map(p => `<tr><td>${p.k}</td><td>${fmt(p.v)}</td></tr>`).join('');
+    const crops = sel.value === 'rice' ? ['hommali', 'whitepaddy'] : [sel.value];
+    const pts = OAE.weeks.map(w => ({ date: w[1], price: Math.round(crops.reduce((s, c) => s + w[OAE_COL[c]], 0) / crops.length), source: 'ref' }));
+    card.querySelector('#stPrice').innerHTML = line(pts);
+  };
+  function bars(pts, color, unit, yFmt) {
+    const W = 640, H = 260, m = { l: 66, r: 14, t: 12, b: 34 };
+    const hi = Math.max(...pts.map(p => p.v)) * 1.12, bw = (W - m.l - m.r) / pts.length;
+    let g = '';
+    for (let i = 0; i <= 4; i++) { const v = hi * i / 4, y = m.t + (1 - v / hi) * (H - m.t - m.b);
+      g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#666">${yFmt(v)}</text>`; }
+    pts.forEach((p, i) => { const h = (H - m.t - m.b) * (p.v / hi), x = m.l + bw * i + bw * 0.18, w = bw * 0.64, y = m.t + (H - m.t - m.b) - h;
+      g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" rx="3"><title>${p.k} / ${fmt(p.v)} ${unit}</title></rect>`;
+      g += `<text x="${x + w / 2}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#666">${p.k}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>`;
+  }
+  function line(pts) {
+    const W = 640, H = 260, m = { l: 66, r: 14, t: 12, b: 34 };
+    const vs = pts.map(p => p.price), lo = Math.min(...vs) * 0.97, hi = Math.max(...vs) * 1.03;
+    const X = i => m.l + (W - m.l - m.r) * (i / (pts.length - 1 || 1)), Y = v => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
+    let g = '';
+    for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v);
+      g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="#eee"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#666">${fmt(Math.round(v))}</text>`; }
+    g += `<polyline fill="none" stroke="#9e9e9e" stroke-width="1.5" stroke-dasharray="4 3" points="${pts.map((p, i) => X(i) + ',' + Y(p.price)).join(' ')}"/>`;
+    pts.forEach((p, i) => { g += `<circle cx="${X(i)}" cy="${Y(p.price)}" r="5" fill="#ef6c00" stroke="#fff" stroke-width="1.5"><title>${p.date} / ${fmt(p.price)} ${t('unit.bt')}</title></circle>`;
+      if (i % 2 === 0 || i === pts.length - 1) g += `<text x="${X(i)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#666">${p.date.slice(5)}</text>`; });
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>`;
+  }
+
+  /* ---- 配送ルート（取引成立時に確定・表示） ---- */
+  const HUB = { bkk: 'bkk', chaophraya: 'chaophraya', isan: 'isan' };
+  APT.routeFor = d => {
+    const l = APT.findL(d.listingId);
+    const from = GEO[(l && l.province) || 'bkk'], to = GEO[HUB[d.retailer] || 'bkk'];
+    const R = 6371, rad = x => x * Math.PI / 180;
+    const dLat = rad(to[0] - from[0]), dLon = rad(to[1] - from[1]);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(from[0])) * Math.cos(rad(to[0])) * Math.sin(dLon / 2) ** 2;
+    const dist = Math.round(2 * R * Math.asin(Math.sqrt(a)));
+    return { from, to, dist, days: Math.max(1, Math.round(dist / 300)) };
+  };
+  APT.renderStatsRoute = () => {
+    const card = $('statsRouteCard'); if (!card || $('pgStats').hidden) return;
+    maps.forEach(m => { try { m.remove(); } catch (e) {} }); maps = [];
+    const deals = APT.state.deals.filter(d => d.status === 'agreed');
+    card.innerHTML = `<h2>${esc(t('route.title'))}</h2>` + (deals.length ? '' : `<div class="empty">${esc(t('route.none'))}</div>`);
+    deals.forEach(d => {
+      const r = APT.routeFor(d), l = APT.findL(d.listingId);
+      const prov = l && l.province ? t('p.' + l.province) : '-';
+      const div = document.createElement('div'); div.className = 'route-item';
+      div.innerHTML = `<div>
+          <div class="route-meta"><strong>🚜 ${esc(t('route.from'))}: ${esc(prov)}</strong></div>
+          <div class="route-meta">🏬 ${esc(t('route.to'))}: ${esc(t('n.' + d.retailer))}</div>
+          <div class="route-meta">🧺 ${esc(t('crop.' + d.crop))} · ${fmt(d.volume)} ${esc(t('unit.t'))} · ${fmt(d.price)} ${esc(t('unit.bt'))}</div>
+          <div class="route-meta">📏 ${esc(t('route.dist'))}: ~${fmt(r.dist)} km</div>
+          <div class="route-meta route-eta">⏱ ${esc(t('route.eta'))}: ${r.days} ${esc(t('route.days'))}</div>
+          <a class="btn-line" style="text-decoration:none;display:inline-block;margin-top:.3rem" href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${r.from[0]}%2C${r.from[1]}%3B${r.to[0]}%2C${r.to[1]}" target="_blank" rel="noopener noreferrer">${esc(t('route.openmap'))}</a>
+        </div><div class="route-map"></div>`;
+      card.appendChild(div);
+      const el = div.querySelector('.route-map');
+      if (window.L && el) {
+        try {
+          const map = L.map(el);
+          maps.push(map);
+          L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+          L.polyline([r.from, r.to], { color: '#2e7d32', weight: 3, dashArray: '8 6' }).addTo(map);
+          L.circleMarker(r.from, { radius: 7, color: '#2e7d32', fill: true, fillColor: '#2e7d32', fillOpacity: .9 }).addTo(map).bindTooltip(prov);
+          L.circleMarker(r.to, { radius: 7, color: '#0288d1', fill: true, fillColor: '#0288d1', fillOpacity: .9 }).addTo(map).bindTooltip(t('n.' + d.retailer));
+          map.fitBounds([r.from, r.to], { padding: [26, 26] });
+        } catch (e) { el.innerHTML = `<div class="empty">${esc(t('route.openmap'))}</div>`; }
+      }
+    });
+    setTimeout(() => maps.forEach(m => m.invalidateSize()), 60);
+  };
+  APT.subscribe(() => { if (!$('pgStats').hidden) { APT.renderStats(); APT.renderStatsRoute(); } });
+})();
+
+(function () {
+  const { t } = APT;
+  const $ = id => document.getElementById(id);
+  const SKEY = 'apt_session';
+  let memSession = null;
+  const getSess = () => { try { return sessionStorage.getItem(SKEY) || memSession; } catch (e) { return memSession; } };
+  const setSess = v => { memSession = v; try { if (v) sessionStorage.setItem(SKEY, v); else sessionStorage.removeItem(SKEY); } catch (e) {} };
+  let page = 'home';
+
+  function updateHeader() {
+    const me = APT.me;
+    const title = page === 'farmer' ? t('farmer.h1') : page === 'market' ? t('mkt.h1') : '🌾 ' + t('app.title');
+    $('appTitle').textContent = title;
+    $('meName').textContent = me ? t('n.' + me.id) : '';
+    document.title = page === 'farmer' ? t('farmer.title') : page === 'market' ? t('mkt.title') : t('app.title');
+    $('whoBox').hidden = !me;
+    $('navSignup').hidden = !!me; $('navLogin').hidden = !!me;
+    $('navLogout').hidden = !me; $('navDash').hidden = !me || page === me.role;
+    if (me) $('navDash').setAttribute('href', '#' + me.role);
+  }
+  function fillAccounts() {
+    $('accBody').innerHTML = Object.keys(APT.ACCOUNTS).map(k => {
+      const a = APT.ACCOUNTS[k];
+      return `<tr data-fill="${k}"><td><strong>${k}</strong></td><td>${APT.esc(t('login.role.' + a.role))}</td><td>${APT.esc(t('n.' + a.id))}</td></tr>`;
+    }).join('');
+  }
+  let cur = null;
+  function go(h) {                       // ハッシュに頼らず直接画面を切り替える（プレビュー環境でも動くように）
+    try { if (location.hash !== '#' + h) location.hash = '#' + h; } catch (e) {}
+    route(h);
+  }
+  function route(h) {
+    const me = APT.me;
+    if (h === 'farmer' || h === 'market') {
+      if (!me) { go('login'); return; }
+      if (me.role !== h) { go(me.role); return; }
+    } else if (h === 'login' && me) { go(me.role); return; }
+    else if (!['home', 'login', 'signup', 'stats'].includes(h)) h = 'home';
+    cur = h; page = h;
+    document.body.className = 'role-' + (h === 'farmer' || h === 'market' ? h : 'none');
+    $('pgHome').hidden = h !== 'home'; $('pgLogin').hidden = h !== 'login'; $('pgSignup').hidden = h !== 'signup';
+    $('pgStats').hidden = h !== 'stats';
+    $('viewFarmer').hidden = h !== 'farmer'; $('viewMarket').hidden = h !== 'market';
+    updateHeader();
+    APT.emit();
+    window.scrollTo(0, 0);
+    if (h === 'login') setTimeout(() => $('acctId').focus(), 0);
+  }
+  function login(id) {
+    const a = APT.ACCOUNTS[id];
+    if (!a) return false;
+    setSess(id);
+    APT.me = Object.assign({ key: id }, a);
+    APT.ui = { thread: null, listing: null };
+    return true;
+  }
+  function doLogin() {
+    const v = $('acctId').value.normalize('NFKC').replace(/\s+/g, '');
+    if (!login(v)) { $('loginErr').textContent = t('login.err'); return; }
+    $('loginErr').textContent = ''; $('acctId').value = '';
+    go(APT.me.role);
+  }
+  $('loginForm').addEventListener('submit', e => { e.preventDefault(); doLogin(); });
+  $('loginBtn').addEventListener('click', doLogin);
+  $('acctId').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); doLogin(); } });
+  $('acctId').addEventListener('input', () => { $('loginErr').textContent = ''; });
+  $('accBody').addEventListener('click', e => { const r = e.target.closest('[data-fill]'); if (r) { $('acctId').value = r.dataset.fill; $('acctId').focus(); } });
+  $('navLogout').addEventListener('click', () => { setSess(null); APT.me = null; APT.ui = { thread: null, listing: null }; go('home'); });
+  $('appTitle').addEventListener('click', () => go('home'));
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || !a.getAttribute('href').slice(1)) return; e.preventDefault(); go(a.getAttribute('href').slice(1)); });
+  APT.mountLangSwitch($('langBox'));
+  APT.subscribe(() => { updateHeader(); fillAccounts(); if ($('loginErr').textContent) $('loginErr').textContent = t('login.err'); });
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== cur) route(h); });
+  const s = getSess(); if (s) login(s);
+  fillAccounts();
+  APT.applyI18n(document);
+  route(location.hash.slice(1));
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
